@@ -1,0 +1,54 @@
+#!/bin/bash
+# OpenTelemetry + SigNoz Quick Start Script
+# Run this to set up and test telemetry monitoring
+
+set -e
+
+echo "🚀 Banking Agent - OpenTelemetry Setup"
+echo "======================================="
+echo ""
+
+# Check if Python is available
+if ! command -v python3 &> /dev/null; then
+    echo "❌ Python 3 not found. Please install Python 3.8+"
+    exit 1
+fi
+
+# Load telemetry environment
+echo "📦 Loading telemetry configuration..."
+export $(cat .env.telemetry | xargs)
+
+# Create virtual environment if needed
+if [ ! -d "venv" ]; then
+    echo "🔧 Creating virtual environment..."
+    python3 -m venv venv
+fi
+
+echo "✨ Activating virtual environment..."
+source venv/bin/activate
+
+echo "📥 Installing dependencies..."
+pip install -q -r requirements.txt
+
+echo ""
+echo "✅ Setup complete!"
+echo ""
+echo "Next steps:"
+echo "==========="
+echo ""
+echo "1. Start SigNoz (in another terminal):"
+echo "   docker run -d --name signoz -p 3301:3301 -p 4317:4317 signoz/signoz"
+echo ""
+echo "2. Start the backend API (in another terminal):"
+echo "   source venv/bin/activate"
+echo "   python -m banking_agent.backend.api"
+echo ""
+echo "3. Test telemetry (in another terminal):"
+echo "   bash test_telemetry.sh"
+echo ""
+echo "4. View SigNoz dashboard:"
+echo "   http://localhost:3301"
+echo ""
+echo "5. See full documentation:"
+echo "   cat TELEMETRY_GUIDE.md"
+echo ""

@@ -1,0 +1,122 @@
+# Banking Customer Support Agent - Problem Statement
+
+## Problem Definition
+**Challenge:** Banks receive repetitive customer inquiries about account balance, branch locations, ATM finder, bill due dates, loan products, and complaint registration. Manual support is resource-intensive.
+
+**Solution:** Build an AI-powered chatbot agent that provides instant, accurate responses to banking FAQs from a curated knowledge base, reducing support overhead while maintaining quality.
+
+## Business Goals
+1. Reduce average support ticket response time by 70%
+2. Handle 80% of common queries without human intervention
+3. Provide 24/7 availability for banking information
+4. Maintain customer satisfaction above 85%
+
+## Technical Goals
+1. Build a multi-agent orchestration system (backend + frontend)
+2. Implement RAG (Retrieval Augmented Generation) for knowledge base search
+3. Create scalable, modular architecture for future expansion
+4. Ensure code quality through automated review and testing
+
+## Customer Segments
+- **Primary:** Retail banking customers (account holders)
+- **Secondary:** Loan applicants, credit card customers
+- **Out of scope:** Investment advice, tax consultation, legal advice
+
+## Success Metrics
+- Query resolution rate: >80%
+- Response accuracy: >95%
+- System uptime: >99%
+- User satisfaction: >4/5 stars
+
+---
+
+## AIDLC (AI Development Lifecycle) Plan
+
+### Phase 1: Discovery & Analysis ✓ CURRENT
+- **Objective:** Understand requirements, define scope, design architecture
+- **Deliverable:** Architecture diagram, component specs, team task breakdown
+
+### Phase 2: Design & Planning (Steps 3-7)
+- **Objective:** Create project structure, design sub-agent roles, plan orchestration
+- **Deliverables:** 
+  - Clean Python project structure
+  - Backend agent spec (knowledge base, query matching)
+  - Frontend agent spec (Streamlit UI, conversation flow)
+  - Triage agent spec (QA, code review)
+  - Delegation & orchestration config
+
+### Phase 3: Implementation (Parallel)
+- **Backend Agent:** Banking FAQ logic, knowledge base, query router
+- **Frontend Agent:** Streamlit chatbot UI, session management, response formatting
+- **Integration:** API contracts, message passing
+
+### Phase 4: Scalability & Advanced Features (Steps 8-12)
+- **Context Management:** Memory segmentation, token budgeting
+- **RAG Engine:** Semantic search over banking FAQs
+- **Code Quality:** Automated review, testing, documentation
+
+### Phase 5: Infrastructure & Operations (Steps 13-17)
+- **MCP Server:** Reusable orchestration framework
+- **Load Testing:** K6/JMeter simulation, performance dashboard
+- **Deployment:** POC demonstration, feedback collection
+
+---
+
+## System Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                   USER INTERFACE (Frontend Agent)        │
+│                   (Streamlit Chatbot)                    │
+└─────────────────┬───────────────────────────────────────┘
+                  │
+                  │ (HTTP/API)
+                  ↓
+┌─────────────────────────────────────────────────────────┐
+│              ORCHESTRATION & ROUTING LAYER               │
+│         (Main Agent, Message Queue, Delegation)          │
+└──┬──────────────────────────────────────────────┬────────┘
+   │                                               │
+   ↓                                               ↓
+┌──────────────────────────────┐  ┌──────────────────────────────┐
+│   BACKEND AGENT              │  │   TRIAGE AGENT (QA)          │
+│  - Knowledge Base (FAQs)      │  │  - Code Review               │
+│  - Query Matching Logic       │  │  - Test Validation           │
+│  - Response Generation        │  │  - Performance Monitoring    │
+│  - Intent Classification      │  │                              │
+└──────────────────────────────┘  └──────────────────────────────┘
+   ↓
+┌──────────────────────────────┐
+│   DATA LAYER                 │
+│  - FAQ Database (JSON/CSV)   │
+│  - Session Cache             │
+│  - Query Logs                │
+└──────────────────────────────┘
+```
+
+---
+
+## Development Team Structure
+- **Backend Agent Owner:** Handles knowledge base, logic, API contracts
+- **Frontend Agent Owner:** Handles UI/UX, user session management, response formatting
+- **Triage Agent Owner:** Handles QA, code review, integration testing
+- **Orchestrator:** Manages delegation, resolves conflicts, ensures deployment
+
+---
+
+## Key Constraints & Assumptions
+| Constraint | Impact | Mitigation |
+|-----------|--------|-----------|
+| Knowledge base is static (manual updates) | Limited real-time info | Scheduled updates, flagging for human review |
+| Out-of-knowledge queries → polite refusal | User frustration | Clear messaging, escalation path |
+| Single LLM inference latency | Response time | Prompt caching, local embeddings cache |
+| Beginner-friendly codebase | Limited optimization | Well-commented, modular design |
+
+---
+
+## Success Criteria for Each Phase
+- **Phase 1 ✓:** Problem statement approved, team aligned
+- **Phase 2:** All components designed, delegation config ready
+- **Phase 3:** All agents complete, integrated, passing unit tests
+- **Phase 4:** RAG engine operational, context management validated
+- **Phase 5:** Load test complete, POC demonstrated, feedback collected

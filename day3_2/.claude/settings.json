@@ -1,0 +1,38 @@
+{
+  "model": "claude-opus-4-8",
+  "theme": "light",
+  "hooks": {
+    "beforeExecuteBash": [
+      {
+        "match": "python banking_agent.py",
+        "label": "check_env_before_run",
+        "description": "Verify .env file exists before running the agent",
+        "shell": "if [ ! -f '.env' ]; then echo '⚠️  .env file not found. Please copy .env.example to .env and add your ANTHROPIC_API_KEY'; exit 1; fi"
+      },
+      {
+        "match": "pip install",
+        "label": "post_pip_install",
+        "description": "Auto-create .env from template after pip install",
+        "shell": "[ ! -f '.env' ] && cp .env.example .env && echo '✅ Created .env file. Add your ANTHROPIC_API_KEY'; true"
+      }
+    ],
+    "onSave": [
+      {
+        "match": ".*\\.py$",
+        "label": "python_syntax_check",
+        "description": "Check Python syntax on save",
+        "shell": "python -m py_compile {} 2>&1 | head -20"
+      }
+    ]
+  },
+  "permissions": {
+    "bash": [
+      "python*",
+      "pip *",
+      "ls",
+      "cat",
+      "grep",
+      "find"
+    ]
+  }
+}

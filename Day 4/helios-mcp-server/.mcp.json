@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "travelops": {
+      "type": "stdio",
+      "command": ".venvScriptspython.exe",
+      "args": [
+        "C:UsersFractaltravelops_mcp_server.py"
+      ],
+      "env": {}
+    }
+  }
+}

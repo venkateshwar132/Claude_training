@@ -1,0 +1,51 @@
+# Tests for intent classifier module
+
+import pytest
+from banking_agent.backend.intent_classifier import IntentClassifier
+
+@pytest.fixture
+def classifier():
+    """Fixture to create IntentClassifier instance."""
+    return IntentClassifier()
+
+def test_classify_balance_query(classifier):
+    """Test classifying balance-related query."""
+    category, confidence, keywords = classifier.classify("How much money do I have?")
+    assert category == "Account Balance"
+    assert confidence > 0.5, "Should have reasonable confidence"
+
+def test_classify_atm_query(classifier):
+    """Test classifying ATM-related query."""
+    category, confidence, keywords = classifier.classify("Where is the nearest ATM?")
+    assert category == "ATM Services"
+
+def test_classify_branch_query(classifier):
+    """Test classifying branch-related query."""
+    category, confidence, keywords = classifier.classify("What are your office hours?")
+    assert category == "Branch Information"
+
+def test_classify_credit_card_query(classifier):
+    """Test classifying credit card query."""
+    category, confidence, keywords = classifier.classify("When is my bill due?")
+    assert category == "Credit Card"
+
+def test_classify_loan_query(classifier):
+    """Test classifying loan query."""
+    category, confidence, keywords = classifier.classify("What loan products do you offer?")
+    assert category == "Loan Products"
+
+def test_classify_complaint_query(classifier):
+    """Test classifying complaint query."""
+    category, confidence, keywords = classifier.classify("I want to file a complaint")
+    assert category == "Complaint Registration"
+
+def test_confidence_score_range(classifier):
+    """Test that confidence scores are in valid range."""
+    category, confidence, keywords = classifier.classify("Any banking question")
+    assert 0.0 <= confidence <= 1.0, "Confidence should be between 0 and 1"
+
+def test_keywords_extraction(classifier):
+    """Test keyword extraction."""
+    keywords = classifier.extract_keywords("What is my account balance?")
+    assert len(keywords) > 0, "Should extract keywords"
+    assert "balance" in keywords or "account" in keywords

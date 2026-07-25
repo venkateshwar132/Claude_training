@@ -1,0 +1,42 @@
+import { Router, Request, Response, NextFunction } from 'express';
+import { PrismaClient } from '@prisma/client';
+
+const router = Router();
+
+interface AuthRequest extends Request {
+  user?: { id: string; email: string; role: string };
+}
+
+export const getRecommendationRoutes = (prisma: PrismaClient) => {
+  router.get('/customer/:customerId', async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const limit = Math.min(50, parseInt(req.query.limit as string) || 10);
+
+      const recommendations = await prisma.recommendation.findMany({
+        where: {
+          customerId: req.params.customerId,
+          expiresAt: { gt: new Date() },
+        },
+        take: limit,
+        orderBy: { relevanceScore: 'desc' },
+        select: {
+          id: true,
+          productId: true,
+          relevanceScore: true,
+          confidence: true,
+          rationale: true,
+          expiresAt: true,
+          createdAt: true,
+        },
+      });
+
+      res.json(recommendations);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  return router;
+};
+
+export default router;

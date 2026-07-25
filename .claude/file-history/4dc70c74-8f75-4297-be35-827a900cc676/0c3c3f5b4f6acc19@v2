@@ -1,0 +1,12 @@
+# Frontend configuration
+
+import os
+
+# Streamlit settings
+STREAMLIT_THEME = os.getenv("STREAMLIT_THEME", "light")
+CHAT_MAX_HEIGHT = 600  # pixels
+RESPONSE_TIMEOUT = 30  # seconds
+
+# UI Messages
+GREETING_MESSAGE = "Welcome to Banking Support Agent!"
+FALLBACK_MESSAGE = "I couldn't find the answer. Please contact support."

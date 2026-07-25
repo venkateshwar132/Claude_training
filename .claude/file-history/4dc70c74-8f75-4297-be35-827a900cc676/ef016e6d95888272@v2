@@ -1,0 +1,210 @@
+# Banking Support Agent - Skills & Capabilities
+
+## Project Overview
+Multi-agent AI system for handling banking customer support queries. Uses orchestrated sub-agents for backend, frontend, and QA functions.
+
+---
+
+## Backend Agent Skills
+
+### Knowledge Base Management
+- **Load FAQs from JSON** - Parse and index banking FAQ database
+- **Category Search** - Find FAQs by banking category (Account, Branch, ATM, Credit Card, Loan, Complaint, General)
+- **Keyword Matching** - Search FAQs using query keywords
+- **ID Lookup** - Retrieve specific FAQs by identifier
+
+### Query Processing
+- **Intent Classification** - Determine customer intent from queries
+- **Confidence Scoring** - Measure response confidence (0-1 scale)
+- **Keyword Extraction** - Extract relevant terms from customer queries
+- **Response Ranking** - Select best matching FAQ for query
+
+### API Endpoints
+- `GET /health` - Server health check
+- `POST /query` - Process customer query, return answer
+- `GET /faqs` - List all FAQs
+- `GET /categories` - List FAQ categories
+- `GET /faq/{id}` - Retrieve specific FAQ
+
+### Error Handling
+- Graceful fallback when no FAQ matches
+- Provide contact information for escalation
+- Log all queries and failures for monitoring
+
+---
+
+## Frontend Agent Skills
+
+### User Interface
+- **Streamlit App** - Build responsive chat interface
+- **Message Rendering** - Display user/bot messages in chat format
+- **Response Formatting** - Format API responses for readability
+- **Confidence Indicators** - Show uncertainty warnings when needed
+
+### Session Management
+- **Session Creation** - Generate unique session IDs
+- **Conversation History** - Store and retrieve chat messages
+- **Session Summary** - Generate summary statistics (message count, duration)
+- **History Clearing** - Allow users to reset conversation
+
+### UI Components
+- Greeting message with available categories
+- Chat input box with send button
+- Conversation history display
+- Sidebar with contact information
+- Session info dashboard
+- Footer with support contact details
+
+### Error Handling
+- Backend connectivity check
+- Display error messages gracefully
+- Connection status indicators
+- Retry logic for failed requests
+
+---
+
+## QA/Triage Agent Skills
+
+### Code Review
+- **Static Analysis** - Check JavaScript/Python for style, security issues
+- **Completeness Check** - Verify all components implemented
+- **Integration Testing** - Test API contracts between agents
+- **Test Coverage** - Ensure critical paths have unit tests
+
+### Performance Testing
+- **Response Time** - Measure query processing latency
+- **Accuracy Validation** - Verify responses match expected answers
+- **Load Testing** - Simulate multiple concurrent users
+- **Error Rate Monitoring** - Track query failures
+
+### Quality Metrics
+- Code quality score
+- Test coverage percentage
+- Integration test results
+- Performance benchmarks
+- Bug severity classification
+
+### Reporting
+- Generate QA report with findings
+- Document issues with severity levels (Critical, High, Medium, Low)
+- Suggest fixes for identified problems
+- Create deployment checklist
+
+---
+
+## Orchestration & Delegation
+
+### Main Agent Responsibilities
+- **Route Requests** - Direct user queries to appropriate system
+- **Manage Sub-agents** - Spawn and supervise backend/frontend/QA agents
+- **Context Management** - Allocate token budget and memory to each agent
+- **State Synchronization** - Ensure consistency between components
+- **Error Coordination** - Handle failures across multi-agent system
+
+### Inter-Agent Communication
+- **Message Protocol** - Define query/response format
+- **Timeout Handling** - Set request timeouts per agent
+- **Fallback Chains** - Define escalation paths
+- **Logging** - Centralized logging for debugging
+
+### Deployment Coordination
+- Pre-deployment checks (all tests pass)
+- Database/FAQ migrations
+- Health checks
+- Rollback procedures if needed
+
+---
+
+## Data Structures
+
+### Query Request
+```json
+{
+  "query": "What are your branch hours?",
+  "session_id": "abc123"
+}
+```
+
+### Response Format
+```json
+{
+  "success": true,
+  "response": "Branch hours are...",
+  "confidence": 0.95,
+  "category": "Branch Information",
+  "faq_id": "branch_001"
+}
+```
+
+### Session Summary
+```json
+{
+  "session_id": "abc123",
+  "total_messages": 5,
+  "duration_seconds": 120,
+  "created_at": "2024-01-15T10:30:00"
+}
+```
+
+---
+
+## Development Workflow
+
+### Phase 3: Parallel Development
+1. **Backend Agent** builds knowledge base, classifier, response generator → API endpoints
+2. **Frontend Agent** builds session manager, formatter → Streamlit UI
+3. **QA Agent** prepares test suite, performance benchmarks
+
+### Phase 4: Integration
+1. Frontend calls backend API
+2. Test all workflows end-to-end
+3. QA agent runs full review
+4. Document issues and fixes
+
+### Phase 5: Deployment
+1. Run health checks
+2. Pre-deployment tests
+3. Deploy backend API
+4. Deploy frontend UI
+5. Monitor for issues
+
+---
+
+## Success Metrics
+
+### Functional
+- Query success rate > 80%
+- Response accuracy > 95%
+- Confidence score > 0.7 for most queries
+
+### Non-Functional
+- API response time < 2 seconds
+- System uptime > 99%
+- Support contact info always available
+
+### Process
+- Code coverage > 80%
+- Zero critical bugs in production
+- All tests passing before merge
+- QA approval before deployment
+
+---
+
+## Future Enhancements
+
+### Phase 4: Scalability
+- RAG (Retrieval Augmented Generation) for semantic search
+- Vector database for FAQ embeddings
+- Context window optimization
+
+### Phase 5: Advanced
+- MCP server for reusable orchestration
+- K6/JMeter load testing framework
+- Performance dashboard
+
+### Phase 6: Production
+- Multi-language support
+- Real-time FAQ updates
+- Sentiment analysis
+- User feedback loop
+- A/B testing for responses

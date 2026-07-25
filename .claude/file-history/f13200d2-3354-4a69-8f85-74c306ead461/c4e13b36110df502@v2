@@ -1,0 +1,60 @@
+# AlertManager Configuration
+# Routing and notification of alerts
+
+global:
+  resolve_timeout: 5m
+  # SMTP configuration (optional - for email alerts)
+  # smtp_smarthost: 'smtp.gmail.com:587'
+  # smtp_auth_username: 'your-email@gmail.com'
+  # smtp_auth_password: 'your-app-password'
+  # smtp_from: 'alerts@banking-agent.local'
+
+route:
+  receiver: 'default'
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 12h
+
+  # Sub-routes for specific alerts
+  routes:
+    - match:
+        severity: critical
+      receiver: 'critical'
+      continue: true
+
+    - match:
+        severity: warning
+      receiver: 'warning'
+      continue: true
+
+    - match:
+        severity: info
+      receiver: 'info'
+
+receivers:
+  # Default receiver (webhook or console)
+  - name: 'default'
+    # webhook_configs:
+    #   - url: 'http://localhost:8080/alerts'
+
+  # Critical alerts
+  - name: 'critical'
+    # Uncomment for email alerts
+    # email_configs:
+    #   - to: 'oncall@company.com'
+    #     from: 'alerts@banking-agent.local'
+    #     smarthost: 'smtp.gmail.com:587'
+    #     auth_username: 'your-email@gmail.com'
+    #     auth_password: 'your-app-password'
+
+  # Warning alerts
+  - name: 'warning'
+    # slack_configs:
+    #   - api_url: 'YOUR_SLACK_WEBHOOK_URL'
+    #     channel: '#alerts'
+
+  # Info alerts
+  - name: 'info'
+
+inhibit_rules: []

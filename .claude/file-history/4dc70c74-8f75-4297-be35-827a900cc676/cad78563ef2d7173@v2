@@ -1,0 +1,172 @@
+{
+  "faqs": [
+    {
+      "id": "balance_001",
+      "category": "Account Balance",
+      "question": "How do I check my account balance?",
+      "answer": "You can check your account balance in three ways:\n1. Visit our website and log into your account\n2. Use our mobile app - download from App Store or Play Store\n3. Call our customer service at 1-800-BANK-001\n\nBalance updates are real-time for online and app access. Phone support available 24/7."
+    },
+    {
+      "id": "balance_002",
+      "category": "Account Balance",
+      "question": "How often is my balance updated?",
+      "answer": "Account balances are updated in real-time through our online portal and mobile app. For phone inquiries, updates are processed within 2 business hours. ATM balances may have a 15-30 minute delay due to system synchronization."
+    },
+    {
+      "id": "balance_003",
+      "category": "Account Balance",
+      "question": "Is there a minimum balance requirement?",
+      "answer": "Minimum balance requirements depend on your account type:\n- Savings Account: $100 minimum\n- Checking Account: $500 minimum\n- Premium Account: $5,000 minimum\n\nFailing to maintain minimum balance may result in a $10 monthly fee. Contact us to waive for hardship cases."
+    },
+    {
+      "id": "branch_001",
+      "category": "Branch Information",
+      "question": "What are your branch timings?",
+      "answer": "Standard Branch Hours:\n- Monday to Friday: 9:00 AM - 5:00 PM\n- Saturday: 10:00 AM - 2:00 PM\n- Sunday & Holidays: CLOSED\n\nSpecial hours may apply to select branches. Call your local branch or check our website for specific locations."
+    },
+    {
+      "id": "branch_002",
+      "category": "Branch Information",
+      "question": "Where can I find a nearby branch?",
+      "answer": "You can find our branches through:\n1. Visit our website: www.bank.com/branch-locator\n2. Use our mobile app - Branch Locator feature\n3. Call 1-800-BANK-001 and we'll provide nearest 3 branches\n4. Google 'Our Bank near me'\n\nWe have 500+ branches nationwide."
+    },
+    {
+      "id": "branch_003",
+      "category": "Branch Information",
+      "question": "Can I visit a branch without an appointment?",
+      "answer": "Walk-in visits are welcome during business hours for most services. However, for complex transactions (loan applications, account setup), we recommend scheduling an appointment to minimize wait times. Book online or call your branch directly."
+    },
+    {
+      "id": "atm_001",
+      "category": "ATM Services",
+      "question": "Where can I find an ATM?",
+      "answer": "Our ATMs are located:\n1. At all branch locations\n2. Partner locations (grocery stores, malls)\n3. Online locator: www.bank.com/atm-locator\n4. Mobile app: ATM Finder\n5. Call 1-800-BANK-001\n\nWe have 2,000+ ATMs in our network, with access to 5,000+ partner ATMs nationwide."
+    },
+    {
+      "id": "atm_002",
+      "category": "ATM Services",
+      "question": "What are ATM withdrawal limits?",
+      "answer": "ATM Withdrawal Limits:\n- Standard Account: $500 per day\n- Premium Account: $1,000 per day\n- Business Account: $2,000 per day\n- Single Transaction Limit: $400\n\nLimits reset at midnight EST. Contact us to temporarily increase limits."
+    },
+    {
+      "id": "atm_003",
+      "category": "ATM Services",
+      "question": "Is there a fee for using ATMs?",
+      "answer": "Fee Structure:\n- Our ATM: FREE\n- Partner ATM (in-network): FREE\n- Out-of-network ATM: $2.50 per transaction\n- International ATM: $3.00 + foreign exchange fee\n\nPremium account holders get 10 free out-of-network withdrawals per month."
+    },
+    {
+      "id": "credit_001",
+      "category": "Credit Card",
+      "question": "When is my credit card bill due?",
+      "answer": "Bill Due Dates:\n- Payment due date is displayed on your statement (typically 21 days after cycle end)\n- Minimum payment must be made by the due date\n- Full payment recommended to avoid interest charges\n- Check your statement or online account for exact date\n- Auto-payment setup available to avoid missing due dates"
+    },
+    {
+      "id": "credit_002",
+      "category": "Credit Card",
+      "question": "What happens if I miss my credit card payment?",
+      "answer": "Consequences of Late Payment:\n- Day 1-10: Late fee ($25-35) + interest charges\n- Day 15+: Additional penalty APR (up to 29.99%)\n- Day 30+: Reported to credit bureaus\n- Possible temporary card suspension\n\nWe offer hardship programs - contact us to discuss options if you're struggling."
+    },
+    {
+      "id": "credit_003",
+      "category": "Credit Card",
+      "question": "How can I reduce my credit card debt?",
+      "answer": "Debt Reduction Strategies:\n1. Pay more than minimum payment\n2. Make multiple payments per month\n3. Use balance transfer offers (0% intro APR)\n4. Consolidation loan option available\n5. Debt management program through our partner agency\n6. Negotiate lower APR (available for good credit history)\n\nContact us for personalized debt reduction plan."
+    },
+    {
+      "id": "loan_001",
+      "category": "Loan Products",
+      "question": "What types of loans do you offer?",
+      "answer": "Our Loan Products:\n1. Personal Loan: $5,000-$50,000 at 5.99%-12.99% APR\n2. Auto Loan: Competitive rates, flexible terms\n3. Home Loan: Up to 30-year mortgage, rates from 4.99%\n4. Education Loan: Student-specific benefits\n5. Business Loan: For entrepreneurs and small businesses\n\nContact our loan office for personalized quotes and eligibility."
+    },
+    {
+      "id": "loan_002",
+      "category": "Loan Products",
+      "question": "What is required to apply for a loan?",
+      "answer": "Loan Application Requirements:\n- Valid ID (government-issued)\n- Proof of income (recent pay stubs, tax returns)\n- Employment verification\n- Credit check authorization\n- Bank statements (3-6 months)\n- For mortgage: Property appraisal\n\nProcessing time: 5-10 business days. Apply online or visit a branch."
+    },
+    {
+      "id": "loan_003",
+      "category": "Loan Products",
+      "question": "Can I prepay my loan without penalty?",
+      "answer": "Prepayment Policy:\n- Personal Loans: NO prepayment penalty\n- Auto Loans: NO prepayment penalty\n- Mortgages: NO penalty (3/1 ARM loans have initial restrictions)\n- Business Loans: Varies, typically no penalty\n\nEarly repayment saves on interest. Contact us for early payoff scenarios."
+    },
+    {
+      "id": "complaint_001",
+      "category": "Complaint Registration",
+      "question": "How do I register a complaint?",
+      "answer": "File a Complaint Through:\n1. Online: www.bank.com/complaints\n2. Mobile App: Settings > Help > Report Issue\n3. Phone: 1-800-COMPLAINT (1-800-265-7864)\n4. Email: complaints@bank.com\n5. Visit any branch in person\n\nResponse within 5-7 business days guaranteed. Track complaint status online anytime."
+    },
+    {
+      "id": "complaint_002",
+      "category": "Complaint Registration",
+      "question": "What information should I include in my complaint?",
+      "answer": "To file an effective complaint, provide:\n1. Your full name & account number\n2. Date and time of issue\n3. Detailed description of problem\n4. Amount involved (if applicable)\n5. Transaction/reference number if available\n6. Photos or documents supporting your claim\n7. Preferred resolution\n\nAccurate details help us resolve faster."
+    },
+    {
+      "id": "complaint_003",
+      "category": "Complaint Registration",
+      "question": "What is your complaint resolution process?",
+      "answer": "Complaint Resolution Process:\n- Day 1: Complaint registered, acknowledgment sent\n- Day 2-3: Investigation begins\n- Day 5: Initial assessment shared\n- Day 7: Resolution offered or escalation to manager\n- Day 15: Final resolution required\n\nCustomer satisfaction is our priority. Appeals available if unresolved."
+    },
+    {
+      "id": "general_001",
+      "category": "General",
+      "question": "What are your customer service hours?",
+      "answer": "Customer Service Availability:\n- Phone: 1-800-BANK-001 (Available 24/7)\n- Live Chat: Available 8 AM - 10 PM EST, 7 days a week\n- Email: support@bank.com (Response within 24 hours)\n- Social Media: M-F 9 AM - 5 PM EST\n- Branches: See branch timings for locations"
+    },
+    {
+      "id": "general_002",
+      "category": "General",
+      "question": "How secure is your online banking?",
+      "answer": "Security Measures:\n- 256-bit SSL encryption for all transactions\n- Two-factor authentication available\n- Fraud monitoring 24/7\n- Zero liability for fraudulent transactions\n- Regular security audits\n- Biometric login (fingerprint/face ID) available\n\nYour accounts are FDIC insured up to $250,000."
+    },
+    {
+      "id": "general_003",
+      "category": "General",
+      "question": "How do I reset my online banking password?",
+      "answer": "Reset Your Password:\n1. Go to login page\n2. Click 'Forgot Password'\n3. Enter email/account number\n4. Check email for reset link (expires in 1 hour)\n5. Create new password (min 8 characters, mixed case + numbers)\n6. Log in with new password\n\nNeed help? Call 1-800-BANK-001 or visit any branch."
+    },
+    {
+      "id": "general_004",
+      "category": "General",
+      "question": "How do I report fraud or suspicious activity?",
+      "answer": "Report Fraud Immediately:\n1. Call 1-800-FRAUD-ALERT (1-800-378-2374) 24/7\n2. Use app: Settings > Security > Report Fraud\n3. Email: fraud@bank.com\n4. Online form: www.bank.com/fraud-report\n\nAction taken within 1 hour. Card can be blocked immediately. Investigation completed within 10 business days."
+    },
+    {
+      "id": "savings_001",
+      "category": "Savings Products",
+      "question": "What savings account options do you offer?",
+      "answer": "Our Savings Accounts:\n1. Basic Savings: 0.01% APY, $100 minimum, unlimited transactions\n2. Premium Savings: 0.50% APY, $10,000 minimum, 4 free transfers/month\n3. Money Market: 1.25% APY, $25,000 minimum, variable rate\n4. Teen Savings: 0.25% APY, ages 13-17, $25 minimum\n\nAll accounts include FDIC insurance up to $250,000. Interest compounded daily."
+    },
+    {
+      "id": "savings_002",
+      "category": "Savings Products",
+      "question": "How much interest will I earn on my savings?",
+      "answer": "Interest Rates (subject to change):\n- Basic Savings: 0.01% APY\n- Premium Savings: 0.50% APY\n- Money Market: 1.25% APY (variable)\n- CD (12-month): 2.00% APY fixed\n\nInterest is compounded daily and paid monthly. Check our website for current rates. Higher balances may qualify for enhanced rates through our loyalty program."
+    },
+    {
+      "id": "transfers_001",
+      "category": "Transfers",
+      "question": "How do I transfer money between accounts?",
+      "answer": "Transfer Methods:\n1. Online: Log in to account → Transfers → Select accounts\n2. Mobile App: More → Transfers → Enter amount\n3. Phone: Call 1-800-BANK-001 (verification required)\n4. Branch: Visit any branch with ID\n5. Bill Pay: Set up payees for automatic transfers\n\nTransfers are instant between our accounts, 1-3 business days to external banks."
+    },
+    {
+      "id": "transfers_002",
+      "category": "Transfers",
+      "question": "What are the transfer limits?",
+      "answer": "Transfer Limits (per day):\n- Standard Account: $5,000\n- Premium Account: $25,000\n- Business Account: $100,000\n\nMonthly limit: Same as daily (can reach max limit once daily). International transfers: $10,000 max. Limits can be temporarily increased by contacting us. Wire transfer fees apply to external transfers."
+    },
+    {
+      "id": "debit_card_001",
+      "category": "Debit Card",
+      "question": "How do I get a debit card?",
+      "answer": "Getting Your Debit Card:\n1. Automatically issued with new checking account\n2. Replacement card: Call 1-800-BANK-001 or order online\n3. Cards arrive within 5-7 business days\n4. Temporary digital card available immediately\n5. Customize card design through app\n\nFree replacement within 12 months. Expedited overnight delivery available for $25."
+    },
+    {
+      "id": "debit_card_002",
+      "category": "Debit Card",
+      "question": "Is my debit card safe to use online?",
+      "answer": "Debit Card Security Features:\n- 256-bit encryption for all online purchases\n- Fraud monitoring 24/7\n- Zero liability protection\n- One-time virtual card numbers for online shopping\n- Contactless payment (NFC) for quick checkout\n- Card lock feature through app\n\nReport lost/stolen card immediately. We block suspicious purchases within seconds."
+    }
+  ]
+}

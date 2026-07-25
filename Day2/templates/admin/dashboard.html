@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - SIP Calculator{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="fw-bold">Admin Dashboard</h1>
+            <div>
+                <span class="text-muted me-3">Logged in as: <strong>admin</strong></span>
+                <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger btn-sm">Logout</a>
+            </div>
+        </div>
+        <p class="text-muted">Welcome to the SIP Calculator administration panel.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Total Users</p>
+                        <h3 class="fw-bold text-primary mb-0">{{ stats.total_users | format_int }}</h3>
+                    </div>
+                    <div style="font-size: 3rem; opacity: 0.1;">👥</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card stat-card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1">Calculations Performed</p>
+                        <h3 class="fw-bold text-success mb-0">{{ stats.calculations_done | format_int }}</h3>
+                    </div>
+                    <div style="font-size: 3rem; opacity: 0.1;">📊</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light border-bottom fw-bold">Popular Investment Amounts</div>
+            <div class="card-body">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Amount (₹)</th>
+                            <th>Frequency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in stats.popular_amounts %}
+                        <tr>
+                            <td class="fw-bold">₹{{ item.amount | format_int }}</td>
+                            <td><span class="badge bg-primary">{{ item.frequency }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light border-bottom fw-bold">Recent Calculations</div>
+            <div class="card-body">
+                <table class="table table-hover table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Return Rate</th>
+                            <th>Maturity (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for calc in stats.recent_calculations %}
+                        <tr>
+                            <td class="fw-bold">{{ calc.user }}</td>
+                            <td>{{ calc.rate }}%</td>
+                            <td class="text-success fw-bold">₹{{ calc.maturity | format_int }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light border-bottom fw-bold">System Status</div>
+    <div class="card-body">
+        <table class="table mb-0">
+            <tr>
+                <td class="fw-bold">Application Status</td>
+                <td><span class="badge bg-success">Online</span></td>
+            </tr>
+            <tr>
+                <td class="fw-bold">Database Connection</td>
+                <td><span class="badge bg-success">Connected</span></td>
+            </tr>
+            <tr>
+                <td class="fw-bold">Last Updated</td>
+                <td><span class="badge bg-info">Just now</span></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    Intl.NumberFormat.prototype.formatCompact = function(num) {
+        if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+        if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+        return num;
+    };
+</script>
+{% endblock %}

@@ -1,0 +1,212 @@
+# app.py
+# Main Streamlit app — banking customer support chatbot with login gate.
+#
+# To run: streamlit run app.py
+
+import streamlit as st
+from agent import get_banking_response, format_welcome_message
+from users import verify_password
+
+# ── Page configuration (must be the FIRST Streamlit call) ────────────────────
+st.set_page_config(
+    page_title="Our Bank - Customer Support",
+    page_icon="🏦",
+    layout="centered",
+    initial_sidebar_state="expanded",
+)
+
+# ── Custom CSS ────────────────────────────────────────────────────────────────
+st.markdown("""
+<style>
+    .main { background-color: #f8f9fa; }
+    .bank-header {
+        background: linear-gradient(135deg, #1a3a5c 0%, #2d6a9f 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .login-box {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.10);
+        max-width: 400px;
+        margin: 40px auto;
+    }
+    .stChatMessage { border-radius: 10px; margin: 5px 0; }
+</style>
+""", unsafe_allow_html=True)
+
+# ── Session-state keys used throughout ───────────────────────────────────────
+# "authenticated"  bool  — whether this session has passed login
+# "username"       str   — the logged-in username
+# "messages"       list  — chat messages displayed in the UI
+# "chat_history"   list  — messages sent to the Claude API
+# "initialized"    bool  — whether the welcome message has been injected
+
+# ── Auth helpers ──────────────────────────────────────────────────────────────
+
+def do_login(username: str, password: str) -> bool:
+    """Verify credentials; on success set session flags and return True."""
+    if verify_password(username, password):
+        st.session_state.authenticated = True
+        st.session_state.username = username.strip().lower()
+        # Reset chat state for the new session
+        st.session_state.messages = []
+        st.session_state.chat_history = []
+        st.session_state.initialized = False
+        return True
+    return False
+
+
+def do_logout():
+    """Clear all session state keys and rerun to show the login screen."""
+    for key in list(st.session_state.keys()):
+        del st.session_state[key]
+    st.rerun()
+
+
+# ── Login screen ──────────────────────────────────────────────────────────────
+
+def show_login():
+    st.markdown("""
+    <div class="bank-header">
+        <h1>🏦 Our Bank</h1>
+        <p style="margin:0; font-size:15px; opacity:0.9;">Customer Support Portal</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("<div class='login-box'>", unsafe_allow_html=True)
+    st.markdown("### 🔐 Sign In")
+    st.caption("Enter your credentials to access the support chat.")
+
+    with st.form("login_form", clear_on_submit=False):
+        username = st.text_input("Username", placeholder="e.g. alice")
+        password = st.text_input("Password", type="password", placeholder="Your password")
+        submitted = st.form_submit_button("Sign In", use_container_width=True, type="primary")
+
+    if submitted:
+        if not username or not password:
+            st.error("Please enter both username and password.")
+        elif do_login(username, password):
+            # Rerun so the chat screen is shown immediately
+            st.rerun()
+        else:
+            st.error("❌ Invalid username or password. Please try again.")
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    # Demo credentials hint
+    with st.expander("👀 Demo credentials"):
+        st.markdown("""
+        | Username | Password |
+        |----------|----------|
+        | `alice`  | `password123` |
+        | `bob`    | `securepass` |
+        | `demo`   | `demo1234` |
+        """)
+
+
+# ── Chat screen ───────────────────────────────────────────────────────────────
+
+def show_chat():
+    # Sidebar
+    with st.sidebar:
+        st.markdown(f"## 🏦 Our Bank")
+        st.markdown(f"👤 **{st.session_state.username}**")
+        st.markdown("---")
+        st.markdown("### 📋 Quick Topics")
+        st.markdown("""
+        - 💰 Account balance inquiry
+        - 🏦 Branch timings & services
+        - 🏧 ATM locations & limits
+        - 💳 Credit card bill & due dates
+        - 🏠 Loan products & eligibility
+        - 📝 Complaint registration
+        - 💸 Money transfers (NEFT/RTGS/UPI)
+        - 📄 KYC requirements
+        """)
+        st.markdown("---")
+        st.markdown("### 📞 Contact Us")
+        st.markdown("""
+        - **Customer Care:** 1800-XXX-XXXX
+        - **Credit Cards:** 1800-YYY-YYYY
+        - **Email:** support@ourbank.com
+        """)
+        st.markdown("---")
+        if st.button("🗑️ Clear Chat", use_container_width=True):
+            st.session_state.messages = []
+            st.session_state.chat_history = []
+            st.session_state.initialized = False
+            st.rerun()
+        if st.button("🚪 Logout", use_container_width=True):
+            do_logout()
+        st.markdown("---")
+        st.caption("⚠️ This AI assistant answers banking queries only.")
+
+    # Header banner
+    st.markdown("""
+    <div class="bank-header">
+        <h1>🏦 Our Bank</h1>
+        <p style="margin:0; font-size:16px; opacity:0.9;">AI-Powered Customer Support</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Initialise chat state
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+
+    if not st.session_state.get("initialized"):
+        st.session_state.initialized = True
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": format_welcome_message()
+        })
+
+    # Render existing messages
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    # Handle new input
+    if user_input := st.chat_input("Ask me anything about banking... 💬"):
+        with st.chat_message("user"):
+            st.markdown(user_input)
+        st.session_state.messages.append({"role": "user", "content": user_input})
+
+        with st.chat_message("assistant"):
+            with st.spinner("Thinking..."):
+                try:
+                    response = get_banking_response(
+                        user_message=user_input,
+                        chat_history=st.session_state.chat_history,
+                    )
+                    st.markdown(response)
+                    st.session_state.chat_history.append({"role": "user",      "content": user_input})
+                    st.session_state.chat_history.append({"role": "assistant", "content": response})
+                    st.session_state.messages.append(    {"role": "assistant", "content": response})
+                except Exception as e:
+                    err = f"⚠️ Error: {e}\n\nPlease try again or call 1800-XXX-XXXX."
+                    st.error(err)
+                    st.session_state.messages.append({"role": "assistant", "content": err})
+
+    # Footer
+    st.markdown("---")
+    st.markdown(
+        "<p style='text-align:center;color:#6c757d;font-size:12px;'>"
+        "🔒 Secure & Confidential | Our Bank © 2024 | General information only"
+        "</p>",
+        unsafe_allow_html=True,
+    )
+
+
+# ── Route to login or chat ────────────────────────────────────────────────────
+
+if not st.session_state.get("authenticated"):
+    show_login()
+else:
+    show_chat()

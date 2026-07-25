@@ -1,0 +1,97 @@
+# agent.py
+# This file contains the core AI agent logic.
+# It uses the OpenAI-compatible client pointed at OpenRouter to call Claude,
+# strictly answering banking questions from knowledge_base.py.
+
+import os
+from openai import OpenAI
+from knowledge_base import BANKING_KNOWLEDGE_BASE, SUPPORTED_TOPICS
+
+# Initialize the client using OpenRouter's OpenAI-compatible endpoint.
+# Credentials are read from environment variables set by the environment.
+_base_url = os.environ.get("ANTHROPIC_BASE_URL", "https://openrouter.ai/api/v1")
+# Ensure the base URL ends with /v1 (OpenRouter's OpenAI-compatible path)
+if _base_url and not _base_url.rstrip("/").endswith("/v1"):
+    _base_url = _base_url.rstrip("/") + "/v1"
+_api_key  = os.environ.get("ANTHROPIC_AUTH_TOKEN") or os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
+
+client = OpenAI(base_url=_base_url, api_key=_api_key)
+
+# The model to use. OpenRouter model IDs use "provider/model" format.
+MODEL = "anthropic/claude-haiku-4.5"
+
+# System prompt that instructs the AI to behave as a banking assistant.
+# The full knowledge base is injected here so every API call includes it.
+SYSTEM_PROMPT = f"""You are a helpful and professional banking customer support assistant for "Our Bank".
+
+Your job is to answer customer queries ONLY based on the banking knowledge base provided below.
+
+STRICT RULES:
+1. ONLY answer questions related to banking topics from the knowledge base.
+2. If a question is NOT about banking (e.g., cooking, sports, politics, technology unrelated to banking), politely refuse and redirect the user to ask a banking question.
+3. Do NOT make up information. If something is not in the knowledge base, say you don't have that information and suggest the customer call the helpline.
+4. Be polite, professional, and concise.
+5. If asked about specific account details (like exact balance), explain you cannot access personal account data and guide them to check via app/ATM/branch.
+6. Always end with a helpful follow-up offer like "Is there anything else I can help you with?"
+
+BANKING KNOWLEDGE BASE:
+{BANKING_KNOWLEDGE_BASE}
+
+Remember: You are ONLY a banking assistant. Refuse non-banking questions politely.
+"""
+
+
+def is_banking_related(user_message: str) -> bool:
+    """
+    Quick pre-check to see if the message might be banking-related.
+    This is a soft filter — the AI itself will do the final judgment.
+    """
+    message_lower = user_message.lower()
+    return any(topic in message_lower for topic in SUPPORTED_TOPICS)
+
+
+def get_banking_response(user_message: str, chat_history: list) -> str:
+    """
+    Send the user's message to Claude and get a banking-related response.
+
+    Args:
+        user_message: The current message from the user.
+        chat_history: List of previous messages in the conversation.
+                      Each item is a dict with "role" and "content" keys.
+
+    Returns:
+        The AI's response as a string.
+    """
+    # Build the messages list: system prompt first, then the full history,
+    # then the new user message.
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages.extend(chat_history)
+    messages.append({"role": "user", "content": user_message})
+
+    # Call the model via the OpenAI-compatible endpoint.
+    response = client.chat.completions.create(
+        model=MODEL,
+        max_tokens=1024,
+        messages=messages
+    )
+
+    return response.choices[0].message.content
+
+
+def format_welcome_message() -> str:
+    """Returns the initial welcome message shown when the chat starts."""
+    return """👋 **Welcome to Our Bank Customer Support!**
+
+I'm your AI banking assistant. I can help you with:
+
+- 💰 **Account Balance** — How to check your balance
+- 🏦 **Branch Timings** — Working hours and services
+- 🏧 **ATM Locations** — Finding nearby ATMs
+- 💳 **Credit Card Bills** — Due dates and payment methods
+- 🏠 **Loan Products** — Home, personal, car, and more
+- 📝 **Complaints** — How to register and track complaints
+
+**Note:** For security reasons, I cannot access your personal account details.
+For account-specific queries, please use the mobile app, ATM, or visit a branch.
+
+How can I assist you today?"""

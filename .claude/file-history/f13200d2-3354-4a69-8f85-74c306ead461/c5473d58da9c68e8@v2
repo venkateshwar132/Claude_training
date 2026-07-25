@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: 'Banking Agent Dashboards'
+    orgId: 1
+    folder: 'Banking Agent'
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards/default

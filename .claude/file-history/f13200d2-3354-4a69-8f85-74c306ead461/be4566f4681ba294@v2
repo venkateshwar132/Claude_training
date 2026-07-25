@@ -1,0 +1,85 @@
+# Banking FAQ Knowledge Base - Load and manage FAQs
+
+import json
+import time
+from typing import List, Dict, Optional
+from pathlib import Path
+from ..shared.config import FAQ_FILE
+from ..shared.logger import get_logger
+from .instrumentation import database_span, record_knowledge_base_search
+
+logger = get_logger(__name__)
+
+class KnowledgeBase:
+    """Load and search banking FAQs."""
+
+    def __init__(self, faq_path: Path = FAQ_FILE):
+        self.faq_path = faq_path
+        self.faqs: List[Dict] = []
+        self.load_faqs()
+
+    def load_faqs(self) -> None:
+        """Load FAQs from JSON file."""
+        try:
+            with open(self.faq_path, 'r') as f:
+                data = json.load(f)
+                self.faqs = data.get('faqs', [])
+            logger.info(f"Loaded {len(self.faqs)} FAQs from {self.faq_path}")
+        except Exception as e:
+            logger.error(f"Failed to load FAQs: {e}")
+            self.faqs = []
+
+    def search_by_category(self, category: str) -> List[Dict]:
+        """Find all FAQs in a specific category."""
+        start_time = time.time()
+        with database_span("search_by_category", category=category) as span:
+            results = [faq for faq in self.faqs if faq.get('category', '').lower() == category.lower()]
+            duration_ms = (time.time() - start_time) * 1000
+            span.set_attribute("result_count", len(results))
+            record_knowledge_base_search(duration_ms, category, 0, len(results))
+            return results
+
+    def search_by_keyword(self, keyword: str) -> List[Dict]:
+        """Find FAQs matching a keyword in question or answer."""
+        start_time = time.time()
+        with database_span("search_by_keyword", keyword=keyword) as span:
+            keyword_lower = keyword.lower()
+            matches = []
+            for faq in self.faqs:
+                question = faq.get('question', '').lower()
+                answer = faq.get('answer', '').lower()
+                if keyword_lower in question or keyword_lower in answer:
+                    matches.append(faq)
+            duration_ms = (time.time() - start_time) * 1000
+            span.set_attribute("result_count", len(matches))
+            record_knowledge_base_search(duration_ms, "keyword_search", 1, len(matches))
+            return matches
+
+    def get_by_id(self, faq_id: str) -> Optional[Dict]:
+        """Retrieve a specific FAQ by ID."""
+        start_time = time.time()
+        with database_span("get_by_id", faq_id=faq_id) as span:
+            for faq in self.faqs:
+                if faq.get('id') == faq_id:
+                    duration_ms = (time.time() - start_time) * 1000
+                    span.set_attribute("found", True)
+                    return faq
+            duration_ms = (time.time() - start_time) * 1000
+            span.set_attribute("found", False)
+            return None
+
+    def get_all_categories(self) -> List[str]:
+        """Return list of all FAQ categories."""
+        categories = set()
+        for faq in self.faqs:
+            cat = faq.get('category')
+            if cat:
+                categories.add(cat)
+        return sorted(list(categories))
+
+    def get_random_faq(self) -> Optional[Dict]:
+        """Return a random FAQ."""
+        if self.faqs:
+            import random
+            return random.choice(self.faqs)
+        return None

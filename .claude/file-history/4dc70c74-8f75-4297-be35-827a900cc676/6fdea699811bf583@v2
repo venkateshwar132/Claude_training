@@ -1,0 +1,280 @@
+# 🚀 Deploy Banking Agent Locally - Quick Guide
+
+## ⚡ 2-Minute Setup
+
+### Step 1: Navigate to Project
+```bash
+cd /home/labuser/day5_3
+```
+
+### Step 2: Install Dependencies (1 min)
+```bash
+pip install -q fastapi uvicorn streamlit requests pydantic python-dotenv python-jose passlib bcrypt
+```
+
+### Step 3: Start Backend (Terminal 1)
+```bash
+python -m banking_agent.backend.api
+```
+
+**Expected Output:**
+```
+INFO:     Uvicorn running on http://127.0.0.1:8000
+INFO:     Application startup complete
+```
+
+✅ **Backend URL:** http://127.0.0.1:8000
+
+### Step 4: Start Frontend (Terminal 2)
+```bash
+streamlit run banking_agent/frontend/ui.py
+```
+
+**Expected Output:**
+```
+You can now view your Streamlit app in your browser.
+
+Local URL: http://localhost:8501
+Network URL: http://[your-ip]:8501
+```
+
+✅ **Frontend URL:** http://localhost:8501
+
+---
+
+## 🔐 Test Credentials
+
+### Regular User
+```
+Username: testuser
+Password: password123
+```
+
+### Admin User
+```
+Username: admin
+Password: admin123
+```
+
+---
+
+## 🎯 Quick Test Flow
+
+### 1. Frontend Login
+1. Open **http://localhost:8501**
+2. Enter credentials (testuser/password123)
+3. Click **Login**
+4. You should see the chatbot interface
+
+### 2. Ask a Question
+```
+"How do I check my account balance?"
+```
+
+Expected response from banking FAQs
+
+### 3. Test Admin Access
+1. Logout
+2. Login as **admin** / **admin123**
+3. Sidebar shows "Admin Controls"
+4. Click "View System Stats"
+
+---
+
+## 🔌 Test Backend with cURL
+
+### Login
+```bash
+curl -X POST http://127.0.0.1:8000/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"password123"}'
+```
+
+Response:
+```json
+{
+  "access_token": "eyJ0eXAiOiJKV1QiLC...",
+  "token_type": "bearer",
+  "user": {
+    "username": "testuser",
+    "email": "testuser@bank.com",
+    "role": "user"
+  }
+}
+```
+
+### Copy the token and use it:
+```bash
+TOKEN="eyJ0eXAiOiJKV1QiLC..."
+
+# Get current user
+curl http://127.0.0.1:8000/me \
+  -H "Authorization: Bearer $TOKEN"
+
+# Submit query
+curl -X POST http://127.0.0.1:8000/query \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"What are ATM withdrawal limits?"}'
+
+# Admin stats (use admin token)
+curl http://127.0.0.1:8000/admin/stats \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+```
+
+---
+
+## 🐛 Troubleshooting
+
+### "Port already in use"
+```bash
+# Find and kill process using port 8000
+lsof -i :8000
+kill -9 <PID>
+
+# Or use different port:
+python -m uvicorn banking_agent.backend.api:app --port 8001 --host 127.0.0.1
+```
+
+### "Backend unavailable" in UI
+- Make sure backend is running in Terminal 1
+- Check http://127.0.0.1:8000/health
+- Verify no firewall blocking localhost
+
+### "Invalid token" error
+- Token expires after 60 minutes - login again
+- Make sure Authorization header format is: `Bearer <token>`
+
+### Dependencies not found
+```bash
+# Install all at once
+pip install fastapi uvicorn streamlit requests pydantic python-dotenv python-jose[cryptography] passlib[bcrypt] bcrypt pytest pytest-cov
+```
+
+---
+
+## 📊 Health Checks
+
+### Backend Health
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+Should return:
+```json
+{
+  "status": "healthy",
+  "service": "banking-support-agent",
+  "faq_count": 30
+}
+```
+
+### Frontend Status
+- Open http://localhost:8501
+- If login page appears → Frontend is working
+
+---
+
+## 🧪 Run Tests
+
+```bash
+# Run all tests
+pytest banking_agent/tests/ -v
+
+# Run only auth tests
+pytest banking_agent/tests/test_auth.py -v
+
+# With coverage
+pytest banking_agent/tests/ --cov=banking_agent
+```
+
+Expected: **34 tests passing** (20 original + 14 auth)
+
+---
+
+## 📝 API Documentation
+
+### All Endpoints
+
+**Public:**
+- `POST /login` - Get JWT token
+- `GET /health` - Health check
+
+**Protected (need token):**
+- `POST /query` - Submit banking query
+- `GET /me` - Get current user
+- `GET /faqs` - List all FAQs
+- `GET /categories` - List categories
+- `GET /faq/{id}` - Get specific FAQ
+
+**Admin Only:**
+- `GET /admin/stats` - System statistics
+
+---
+
+## 📱 Using Python
+
+```python
+import requests
+
+# Login
+response = requests.post(
+    "http://127.0.0.1:8000/login",
+    json={"username": "testuser", "password": "password123"}
+)
+token = response.json()["access_token"]
+
+# Make authenticated request
+headers = {"Authorization": f"Bearer {token}"}
+result = requests.post(
+    "http://127.0.0.1:8000/query",
+    headers=headers,
+    json={"query": "How do I check my balance?"}
+)
+
+print(result.json()["response"])
+```
+
+---
+
+## 🎯 Next Steps
+
+1. ✅ Backend running on http://127.0.0.1:8000
+2. ✅ Frontend running on http://localhost:8501
+3. ✅ Login with testuser/password123
+4. ✅ Test queries
+5. ✅ Try admin features with admin/admin123
+
+---
+
+## 📚 Documentation
+
+- **README.md** - Comprehensive setup guide
+- **AUTH_GUIDE.md** - Authentication details
+- **QUICK_START.md** - Quick reference
+- **API endpoints** - Full API documentation
+
+---
+
+## 🆘 Need Help?
+
+1. Check **QUICK_START.md** for common issues
+2. Review **QA_REPORT.md** for technical details
+3. Check logs in backend Terminal 1
+4. Run tests: `pytest banking_agent/tests/ -v`
+
+---
+
+## Summary
+
+```
+Backend:  http://127.0.0.1:8000
+Frontend: http://localhost:8501
+
+Test User:  testuser / password123
+Admin User: admin / admin123
+
+Status: ✅ Ready to deploy!
+```
+
+Enjoy using the Banking Support Agent! 🎉

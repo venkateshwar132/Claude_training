@@ -1,0 +1,7 @@
+[Desktop Entry]
+Version=1.0
+Type=Link
+Name=Lab Access
+Comment=Nuvepro Lab
+Icon=/opt/labdata/logos/virtual-machines.svg
+URL=file:////opt/labdata/lab-details.html

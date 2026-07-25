@@ -1,0 +1,54 @@
+# Response Formatter - Format responses for display in UI
+
+class ResponseFormatter:
+    """Format API responses for better UI presentation."""
+
+    @staticmethod
+    def format_message(message: str, confidence: float = 1.0) -> str:
+        """Format message with confidence indicator if needed."""
+        if confidence < 0.7:
+            return f"⚠️ *Uncertain response (confidence: {confidence:.0%})*\n\n{message}"
+        return message
+
+    @staticmethod
+    def format_success_response(answer: str, question: str = None, faq_id: str = None) -> str:
+        """Format a successful FAQ response."""
+        formatted = answer
+        if faq_id:
+            formatted += f"\n\n*[FAQ ID: {faq_id}]*"
+        return formatted
+
+    @staticmethod
+    def format_error_response(message: str) -> str:
+        """Format an error or fallback response."""
+        return f"❓ {message}"
+
+    @staticmethod
+    def format_greeting() -> str:
+        """Format initial greeting message."""
+        return (
+            "👋 Welcome to **Our Banking Support Agent**!\n\n"
+            "I'm here to help you with questions about:\n"
+            "- 💰 Account Balance & Information\n"
+            "- 🏦 Branch Locations & Hours\n"
+            "- 🏧 ATM Services\n"
+            "- 💳 Credit Card Information\n"
+            "- 📊 Loan Products\n"
+            "- 📝 Complaint Registration\n"
+            "- ❓ General Banking Questions\n\n"
+            "**How can I help you today?**"
+        )
+
+    @staticmethod
+    def format_conversation_starter(message: str) -> str:
+        """Format suggested conversation starters."""
+        return f"💡 *Suggested question:* {message}"
+
+    @staticmethod
+    def format_footer() -> str:
+        """Format footer with contact info."""
+        return (
+            "---\n"
+            "📞 For urgent matters, call **1-800-BANK-001** (24/7)\n"
+            "🌐 Visit **www.bank.com** for more information"
+        )

@@ -1,0 +1,26 @@
+# Streamlit app entry point - no relative imports
+import sys
+from pathlib import Path
+
+# Add project to path
+project_root = Path(__file__).parent
+sys.path.insert(0, str(project_root))
+
+# Initialize streamlit session state FIRST
+import streamlit as st
+
+if 'authenticated' not in st.session_state:
+    st.session_state.authenticated = False
+if 'token' not in st.session_state:
+    st.session_state.token = None
+if 'user' not in st.session_state:
+    st.session_state.user = None
+if 'session_manager' not in st.session_state:
+    st.session_state.session_manager = None
+if 'backend_available' not in st.session_state:
+    st.session_state.backend_available = True
+
+# Now import and run
+from banking_agent.frontend.ui import main
+
+main()

@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Run Streamlit frontend."""
+
+import subprocess
+import sys
+
+if __name__ == "__main__":
+    subprocess.run([
+        sys.executable,
+        "-m", "streamlit", "run",
+        "banking_agent/frontend/ui.py",
+        "--logger.level=info"
+    ])

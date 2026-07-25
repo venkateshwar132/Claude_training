@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # SigNoz - Full observability platform (traces, metrics, logs)
+  signoz:
+    image: signoz/signoz:latest
+    container_name: banking-signoz
+    ports:
+      # UI: http://localhost:3301
+      - "3301:3301"
+      # gRPC collector (receives OTLP)
+      - "4317:4317"
+      # HTTP collector (alternative)
+      - "4318:4318"
+    environment:
+      # Disable query service for local dev
+      STORAGE: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: signoz
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+    depends_on:
+      - postgres
+      - clickhouse
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3301/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - signoz-data:/var/lib/signoz
+    networks:
+      - banking-network
+
+  # PostgreSQL - Metadata store
+  postgres:
+    image: postgres:15-alpine
+    container_name: banking-postgres
+    environment:
+      POSTGRES_DB: signoz
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ClickHouse - Time-series database (traces, metrics)
+  clickhouse:
+    image: clickhouse/clickhouse-server:23-alpine
+    container_name: banking-clickhouse
+    environment:
+      CLICKHOUSE_DB: default
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    networks:
+      - banking-network
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--query", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  signoz-data:
+    driver: local
+  postgres-data:
+    driver: local
+  clickhouse-data:
+    driver: local
+
+networks:
+  banking-network:
+    driver: bridge
+
+# Quick Start
+# ===========
+#
+# docker-compose -f docker-compose.telemetry.yml up -d
+#
+# SigNoz UI: http://localhost:3301
+# gRPC Collector: localhost:4317
+#
+# Stop everything:
+# docker-compose -f docker-compose.telemetry.yml down
+#
+# View logs:
+# docker-compose -f docker-compose.telemetry.yml logs -f signoz
+#
+# Remove volumes (clean slate):
+# docker-compose -f docker-compose.telemetry.yml down -v

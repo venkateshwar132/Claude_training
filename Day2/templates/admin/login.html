@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - SIP Calculator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center min-vh-80">
+    <div class="col-sm-8 col-md-6 col-lg-5">
+        <div class="d-flex align-items-center justify-content-center py-5">
+            <div class="card shadow-lg w-100">
+                <div class="card-body p-5">
+                    <h2 class="card-title text-center fw-bold mb-1">Admin Dashboard</h2>
+                    <p class="text-center text-muted mb-4">Secure Login Required</p>
+
+                    {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Access Denied</strong><br>
+                        {{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" class="needs-validation">
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-bold">Username</label>
+                            <input type="text" class="form-control form-control-lg" id="username" name="username"
+                                   placeholder="Enter username" autofocus required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-bold">Password</label>
+                            <input type="password" class="form-control form-control-lg" id="password" name="password"
+                                   placeholder="Enter password" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">Sign In</button>
+                    </form>
+
+                    <div class="alert alert-info mt-4 mb-0">
+                        <small>
+                            <strong>Demo Credentials:</strong><br>
+                            Username: <code>admin</code><br>
+                            Password: <code>admin123</code>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .min-vh-80 {
+        min-height: 80vh;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,395 @@
+# 🚀 START HERE: OpenTelemetry Setup
+
+**Copy-paste commands to get telemetry working in 5 minutes.**
+
+---
+
+## TL;DR - Quick Start
+
+### Terminal 1: Start SigNoz (the observability platform)
+
+```bash
+cd /home/labuser/day5_3
+docker-compose -f docker-compose.telemetry.yml up -d
+sleep 10  # Wait for startup
+curl http://localhost:3301  # Check it's running
+```
+
+Expected: SigNoz dashboard loads in ~15 seconds at http://localhost:3301
+
+### Terminal 2: Start the Backend API
+
+```bash
+cd /home/labuser/day5_3
+source .env.telemetry
+python -m venv venv 2>/dev/null || echo "venv already exists"
+source venv/bin/activate
+pip install -q -r requirements.txt
+python -m banking_agent.backend.api
+```
+
+Expected output:
+```
+✓ Tracing enabled → http://localhost:4317
+✓ FastAPI instrumented with OpenTelemetry
+✓ OpenTelemetry initialization complete
+Uvicorn running on http://127.0.0.1:8000
+```
+
+### Terminal 3: Verify Everything Works
+
+```bash
+cd /home/labuser/day5_3
+bash test_telemetry.sh
+```
+
+Expected:
+```
+✅ API is running
+✅ Telemetry is ENABLED
+✅ Connected to SigNoz collector
+✅ All tests passed
+```
+
+### Terminal 3: Open SigNoz Dashboard
+
+```bash
+# Open in browser
+open http://localhost:3301  # macOS
+xdg-open http://localhost:3301  # Linux
+start http://localhost:3301  # Windows
+```
+
+Or manually navigate to: **http://localhost:3301**
+
+---
+
+## What You'll See
+
+1. **SigNoz Dashboard** (http://localhost:3301)
+   - Click **Services** → **banking-support-agent**
+   - See **Traces** from your queries
+   - See **Metrics** (duration, confidence)
+
+2. **Backend API** (http://127.0.0.1:8000)
+   - `/docs` → Swagger UI with all endpoints
+   - `/health` → System health
+   - `/telemetry/health` → Telemetry status
+
+3. **Test Results**
+   - 6 automated tests verify everything
+   - Shows API health, telemetry config, traces
+
+---
+
+## Generate Your First Trace
+
+```bash
+# Get authentication token
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "testuser", "password": "password123"}' | jq -r '.access_token')
+
+# Submit a query (this creates a trace)
+curl -X POST http://127.0.0.1:8000/query \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "How do I check my account balance?"}'
+```
+
+**Then in SigNoz:**
+1. Go to **Traces** tab
+2. Look for your `/query` request
+3. Click it to see the full span hierarchy
+
+---
+
+## 🎯 Key URLs & Commands
+
+| What | URL / Command |
+|------|---|
+| **SigNoz Dashboard** | http://localhost:3301 |
+| **API Docs** | http://127.0.0.1:8000/docs |
+| **Health Check** | http://127.0.0.1:8000/health |
+| **Telemetry Status** | curl http://127.0.0.1:8000/telemetry/health \| jq |
+| **Run Tests** | bash test_telemetry.sh |
+| **Stop Everything** | docker-compose -f docker-compose.telemetry.yml down |
+
+---
+
+## 📊 Next: Explore Your Traces
+
+### In SigNoz UI:
+
+**Step 1:** Navigate to **Services** tab
+- Click **banking-support-agent**
+
+**Step 2:** Click **Traces** tab
+- See recent queries
+- Click any `/query` trace
+
+**Step 3:** Expand the trace details
+- Top span: `POST /query` (HTTP)
+- Child span: `intent.classification` (2ms)
+- Child span: `db.search_by_category` (15ms)
+- Each shows attributes (category, confidence, etc.)
+
+**Step 4:** View metrics
+- Click **Metrics** tab
+- See histograms for query duration & confidence
+
+**Step 5:** Find errors
+- Click **Metrics** → Filter by errors
+- Or **Logs** tab to search logs by trace_id
+
+---
+
+## 🔍 Troubleshooting
+
+### "Cannot reach http://localhost:3301"
+```bash
+# Check SigNoz is running
+docker ps | grep signoz
+
+# If not running, start it
+docker-compose -f docker-compose.telemetry.yml up -d
+
+# Wait 30 seconds, then try again
+sleep 30
+open http://localhost:3301
+```
+
+### "Backend won't start"
+```bash
+# Make sure port 8000 is free
+lsof -i :8000
+
+# Kill any existing process on port 8000
+# Then restart: python -m banking_agent.backend.api
+```
+
+### "Telemetry says disconnected"
+```bash
+# Check SigNoz is running and listening on 4317
+docker ps | grep signoz
+telnet localhost 4317  # Should connect (then Ctrl+C)
+
+# Or check with curl
+curl -v http://localhost:4317
+```
+
+### "No traces in SigNoz"
+1. Make sure you submitted a query (see "Generate Your First Trace" section above)
+2. Wait 30 seconds (batch export window)
+3. Refresh SigNoz UI
+4. Check backend logs for telemetry errors
+
+---
+
+## 📚 Full Documentation
+
+| Document | Purpose |
+|----------|---------|
+| **TELEMETRY_GUIDE.md** | Complete docs for all 4 prompts |
+| **IMPLEMENTATION_SUMMARY.md** | Overview of what was built |
+| **ARCHITECTURE_DIAGRAM.md** | System architecture & data models |
+| **DEPLOYMENT_CHECKLIST.md** | Step-by-step deployment verification |
+| **DELIVERABLES.md** | File inventory & feature matrix |
+
+Start with: **TELEMETRY_GUIDE.md**
+
+---
+
+## ⚡ Example Workflow (2 minutes)
+
+```bash
+# 1. Start SigNoz (Terminal 1)
+docker-compose -f docker-compose.telemetry.yml up -d
+
+# 2. Start backend (Terminal 2)  
+source .env.telemetry
+source venv/bin/activate
+python -m banking_agent.backend.api
+# > ✓ OpenTelemetry initialization complete
+
+# 3. Test everything (Terminal 3)
+bash test_telemetry.sh
+# > ✅ All tests passed
+
+# 4. Generate traces
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"password123"}' | jq -r '.access_token')
+
+for i in {1..5}; do
+  curl -s -X POST http://127.0.0.1:8000/query \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"query":"How do I check my balance?"}' > /dev/null
+  sleep 0.2
+done
+
+# 5. Open dashboard
+open http://localhost:3301
+# > Navigate to Services > banking-support-agent > Traces
+# > See 5 new traces from your queries!
+```
+
+---
+
+## ✅ Success Checklist
+
+Check these to confirm everything is working:
+
+- [ ] SigNoz dashboard loads at http://localhost:3301
+- [ ] Backend API running at http://127.0.0.1:8000
+- [ ] `test_telemetry.sh` shows "✅ All tests passed"
+- [ ] `/telemetry/health` endpoint shows `"status": "connected"`
+- [ ] Query submitted and response received
+- [ ] Traces appear in SigNoz within 30 seconds
+- [ ] Trace includes child spans (classification, database)
+- [ ] Metrics visible in SigNoz metrics tab
+
+---
+
+## 🧹 Cleanup
+
+### Stop everything:
+```bash
+# Stop backend (Ctrl+C in Terminal 2)
+
+# Stop SigNoz
+docker-compose -f docker-compose.telemetry.yml down
+
+# Remove all data (clean slate)
+docker-compose -f docker-compose.telemetry.yml down -v
+```
+
+### Remove venv:
+```bash
+rm -rf venv
+```
+
+---
+
+## 🚀 What's Happening Behind the Scenes
+
+```
+Your Code
+   ↓
+OpenTelemetry (automatic + custom spans)
+   ↓
+OTLP Exporter (gRPC to localhost:4317)
+   ↓
+SigNoz Collector
+   ↓
+Storage (ClickHouse + Postgres)
+   ↓
+SigNoz Web UI (localhost:3301)
+   ↓
+🎉 You see traces, metrics, logs
+```
+
+Each layer is **pre-configured and ready to go**.
+
+---
+
+## 📖 For More Details
+
+**Want to understand what's happening?**
+→ Read **TELEMETRY_GUIDE.md** (comprehensive reference)
+
+**Want implementation details?**
+→ Read **ARCHITECTURE_DIAGRAM.md** (system design)
+
+**Want deployment procedures?**
+→ Read **DEPLOYMENT_CHECKLIST.md** (step-by-step)
+
+**Want to know what was built?**
+→ Read **IMPLEMENTATION_SUMMARY.md** (overview)
+
+---
+
+## ❓ Common Questions
+
+### Q: Is my data going to the cloud?
+**A:** No. Everything runs locally:
+- SigNoz on localhost:3301
+- Collector on localhost:4317
+- Data stored in docker volumes (local)
+
+### Q: What's the performance overhead?
+**A:** 2-5% latency increase from tracing (acceptable)
+
+### Q: Can I disable telemetry?
+**A:** Yes, set `CLAUDE_CODE_ENABLE_TELEMETRY=false` and restart
+
+### Q: How much disk space?
+**A:** ~500MB for local SigNoz + docker images
+
+### Q: Can I use this in production?
+**A:** Yes, see **DEPLOYMENT_CHECKLIST.md** for production setup
+
+---
+
+## 🎯 Next Steps
+
+1. ✅ Follow the **TL;DR** above (5 minutes)
+2. ✅ Verify with **`test_telemetry.sh`** (1 minute)
+3. ✅ Generate traces and explore SigNoz (5 minutes)
+4. 📖 Read **TELEMETRY_GUIDE.md** for deep dive
+5. 🚀 Deploy to staging/production per **DEPLOYMENT_CHECKLIST.md**
+
+---
+
+## 💡 Pro Tips
+
+### Generate load for better metrics
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"password123"}' | jq -r '.access_token')
+
+for i in {1..50}; do
+  curl -s -X POST http://127.0.0.1:8000/query \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Content-Type: application/json" \
+    -d '{"query":"Query '$i'"}' > /dev/null &
+done
+```
+
+### Watch backend logs
+```bash
+# Terminal 4
+docker-compose -f docker-compose.telemetry.yml logs -f signoz
+```
+
+### Trigger errors (to see error traces)
+```bash
+# Wrong password
+curl -X POST http://127.0.0.1:8000/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"wrongpassword"}'
+# > Shows up as failed trace in SigNoz
+```
+
+---
+
+## 📞 Need Help?
+
+1. **Setup issues**: See Troubleshooting section above
+2. **Understanding telemetry**: Read `TELEMETRY_GUIDE.md`
+3. **Deployment issues**: Check `DEPLOYMENT_CHECKLIST.md`
+4. **Architecture questions**: Review `ARCHITECTURE_DIAGRAM.md`
+
+**All documentation is in this directory.**
+
+---
+
+## 🎉 You're Ready!
+
+Everything is set up and ready to use. Start with the **TL;DR** at the top of this file.
+
+**Questions?** Check the documentation files above.
+
+**Happy tracing!** 🚀

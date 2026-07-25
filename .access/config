@@ -1,0 +1,20 @@
+[
+    {
+        "type": "openrouter",
+        "name": "Openrouter_Account",
+        "display_name": "Openrouter account",
+        "url": null,
+        "userid": null,
+        "userpassword": null,
+        "apikey": {},
+        "account_id": null,
+        "project_id": null,
+        "temporaryAccessPassword": null,
+        "single_api_key": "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",
+        "hadoop_services": {},
+        "github_username": null,
+        "azure_username": null,
+        "azure_password": null,
+        "user_mail": null
+    }
+]

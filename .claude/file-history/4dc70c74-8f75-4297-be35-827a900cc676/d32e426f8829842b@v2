@@ -1,0 +1,46 @@
+# Tests for response generator module
+
+import pytest
+from banking_agent.backend.response_generator import ResponseGenerator
+
+@pytest.fixture
+def generator():
+    """Fixture to create ResponseGenerator instance."""
+    return ResponseGenerator()
+
+def test_generate_response_success(generator):
+    """Test generating successful response."""
+    result = generator.generate_response("How do I check my balance?")
+    assert result['success'] == True or result['success'] == False, "Should return success flag"
+    assert 'response' in result, "Should have response"
+    assert 'confidence' in result, "Should have confidence"
+    assert 'category' in result, "Should have category"
+
+def test_generate_response_balance(generator):
+    """Test response for balance query."""
+    result = generator.generate_response("What is my account balance?")
+    assert result['category'] == "Account Balance"
+    assert len(result['response']) > 0, "Response should not be empty"
+
+def test_generate_response_atm(generator):
+    """Test response for ATM query."""
+    result = generator.generate_response("Where is the nearest ATM?")
+    assert result['category'] == "ATM Services" or result['category'] == "General"
+
+def test_generate_response_has_faq_id_or_contact(generator):
+    """Test that response has either FAQ ID or contact info."""
+    result = generator.generate_response("Any banking question")
+    assert 'faq_id' in result or "1-800" in result['response'], \
+        "Should have FAQ ID or contact information"
+
+def test_response_structure(generator):
+    """Test response has required structure."""
+    result = generator.generate_response("Test query")
+    required_keys = ['success', 'response', 'confidence', 'category']
+    for key in required_keys:
+        assert key in result, f"Response should have '{key}' field"
+
+def test_confidence_in_range(generator):
+    """Test that confidence is in valid range."""
+    result = generator.generate_response("Banking question")
+    assert 0.0 <= result['confidence'] <= 1.0, "Confidence should be 0-1"

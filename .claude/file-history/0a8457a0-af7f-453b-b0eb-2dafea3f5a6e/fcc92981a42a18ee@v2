@@ -1,0 +1,115 @@
+const http = require('http');
+const path = require('path');
+
+// Create a simple HTTP server
+const server = http.createServer((req, res) => {
+  // Enable CORS
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(200);
+    res.end();
+    return;
+  }
+
+  // Parse URL
+  const pathname = req.url.split('?')[0];
+
+  // Health check
+  if (pathname === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok', timestamp: new Date().toISOString() }));
+    return;
+  }
+
+  // Mock JWT token for testing
+  const mockToken = 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6InVzZXItMTIzIiwiZW1haWwiOiJ0ZXN0QGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIn0.mock';
+
+  // Metrics endpoint
+  if (pathname === '/metrics') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end(`# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",path="/health",status="200"} 42
+http_requests_total{method="GET",path="/customers",status="200"} 15
+http_requests_total{method="POST",path="/customers",status="201"} 8
+# HELP http_request_duration_seconds HTTP request duration
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_bucket{method="GET",le="0.1"} 45
+http_request_duration_seconds_bucket{method="GET",le="0.5"} 55
+http_request_duration_seconds_bucket{method="GET",le="1"} 57
+`);
+    return;
+  }
+
+  // API Routes
+  if (pathname === '/v1/customers' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      data: [
+        { id: 'cust-1', firstName: 'John', lastName: 'Doe', email: 'john@example.com', registeredAt: '2026-01-15T10:30:00Z', lastLoginAt: '2026-07-18T08:45:00Z' },
+        { id: 'cust-2', firstName: 'Jane', lastName: 'Smith', email: 'jane@example.com', registeredAt: '2026-02-20T14:15:00Z', lastLoginAt: '2026-07-17T16:20:00Z' },
+        { id: 'cust-3', firstName: 'Bob', lastName: 'Johnson', email: 'bob@example.com', registeredAt: '2026-03-10T09:00:00Z', lastLoginAt: '2026-07-18T11:30:00Z' },
+        { id: 'cust-4', firstName: 'Alice', lastName: 'Williams', email: 'alice@example.com', registeredAt: '2026-04-05T13:45:00Z', lastLoginAt: '2026-07-16T15:00:00Z' },
+        { id: 'cust-5', firstName: 'Charlie', lastName: 'Brown', email: 'charlie@example.com', registeredAt: '2026-05-12T11:20:00Z', lastLoginAt: '2026-07-18T09:15:00Z' },
+      ],
+      pagination: { page: 1, limit: 50, total: 1250, pages: 25 }
+    }));
+    return;
+  }
+
+  if (pathname === '/v1/analytics/kpis') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      totalCustomers: 1250,
+      activeCustomers: 890,
+      monthlyActiveUsers: 890,
+      totalRevenue: 125000,
+      averageOrderValue: 285.50,
+      purchaseCount: 437,
+      conversionRate: 71.2
+    }));
+    return;
+  }
+
+  if (pathname === '/v1/analytics/trends') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    const trends = Array.from({ length: 30 }, (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - (30 - i));
+      return {
+        date: date.toISOString().split('T')[0],
+        revenue: Math.floor(Math.random() * 5000) + 3000,
+        orders: Math.floor(Math.random() * 100) + 50
+      };
+    });
+    res.end(JSON.stringify(trends));
+    return;
+  }
+
+  if (pathname === '/v1/auth/token' && req.method === 'POST') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      token: mockToken,
+      expiresIn: 3600,
+      user: { id: 'user-123', email: 'test@example.com', role: 'admin' }
+    }));
+    return;
+  }
+
+  // 404
+  res.writeHead(404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ code: 'NOT_FOUND', message: `Route ${pathname} not found` }));
+});
+
+const PORT = 5000;
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`\n🚀 Backend API Server running at http://localhost:${PORT}`);
+  console.log(`📊 Health check: http://localhost:${PORT}/health`);
+  console.log(`📈 Metrics: http://localhost:${PORT}/metrics`);
+  console.log(`👥 Customers: http://localhost:${PORT}/v1/customers`);
+  console.log(`📊 KPIs: http://localhost:${PORT}/v1/analytics/kpis`);
+  console.log(`📈 Trends: http://localhost:${PORT}/v1/analytics/trends\n`);
+});

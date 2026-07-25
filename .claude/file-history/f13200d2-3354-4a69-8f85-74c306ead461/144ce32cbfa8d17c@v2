@@ -1,0 +1,101 @@
+# Response Generator - Create answers from knowledge base
+
+import time
+from typing import Dict, Optional, Any
+from .knowledge_base import KnowledgeBase
+from .intent_classifier import IntentClassifier
+from .instrumentation import classification_span, trace_function, record_faq_match
+from ..shared.config import CONFIDENCE_THRESHOLD
+from ..shared.logger import get_logger
+
+logger = get_logger(__name__)
+
+class ResponseGenerator:
+    """Generate responses to banking queries using knowledge base."""
+
+    def __init__(self):
+        self.kb = KnowledgeBase()
+        self.classifier = IntentClassifier()
+
+    def generate_response(self, user_query: str) -> Dict[str, Any]:
+        """
+        Generate a response to user query.
+
+        Returns:
+            Dict with 'success', 'response', 'confidence', 'category', 'faq_id'
+        """
+        logger.info(f"Processing query: {user_query}")
+
+        # Classify intent with tracing
+        with classification_span(user_query) as span:
+            category, confidence, keywords = self.classifier.classify(user_query)
+            span.set_attribute("category", category)
+            span.set_attribute("confidence", confidence)
+            span.set_attribute("keyword_count", len(keywords))
+
+        # Search for relevant FAQs
+        faq_results = self.kb.search_by_category(category)
+
+        if not faq_results:
+            logger.warning(f"No FAQs found for category: {category}")
+            record_faq_match(category, False)
+            return self._generate_fallback_response(user_query, category, confidence)
+
+        # Find best matching FAQ
+        best_faq = self._find_best_match(user_query, faq_results)
+
+        if best_faq and confidence >= CONFIDENCE_THRESHOLD:
+            logger.info(f"Selected FAQ: {best_faq.get('id')}")
+            record_faq_match(category, True)
+            return {
+                'success': True,
+                'response': best_faq.get('answer', ''),
+                'confidence': confidence,
+                'category': category,
+                'faq_id': best_faq.get('id'),
+                'question': best_faq.get('question')
+            }
+        else:
+            record_faq_match(category, False)
+            return self._generate_fallback_response(user_query, category, confidence)
+
+    def _find_best_match(self, query: str, faq_list: list) -> Optional[Dict]:
+        """Find the best matching FAQ from a list."""
+        query_lower = query.lower()
+        best_faq = None
+        best_score = 0
+
+        for faq in faq_list:
+            question = faq.get('question', '').lower()
+            # Simple matching: count common words
+            common_words = sum(1 for word in query_lower.split()
+                             if len(word) > 3 and word in question)
+            if common_words > best_score:
+                best_score = common_words
+                best_faq = faq
+
+        return best_faq or (faq_list[0] if faq_list else None)
+
+    def _generate_fallback_response(self, query: str, category: str, confidence: float) -> Dict:
+        """Generate response when confidence is low or no match found."""
+        logger.warning(f"Low confidence response for: {query} (confidence: {confidence})")
+
+        fallback_msg = (
+            f"I'm not entirely sure about your question regarding **{category}**. "
+            f"However, here are some relevant resources:\n\n"
+            f"- **Call us:** 1-800-BANK-001 (Available 24/7)\n"
+            f"- **Live Chat:** Available 8 AM - 10 PM EST\n"
+            f"- **Visit a branch:** Find locations at www.bank.com/branch-locator\n"
+            f"- **Website:** www.bank.com\n\n"
+            f"Our customer service team will be happy to help with any specific questions."
+        )
+
+        return {
+            'success': False,
+            'response': fallback_msg,
+            'confidence': confidence,
+            'category': category,
+            'faq_id': None,
+            'question': query,
+            'message': 'Could not find exact match - providing support contact info'
+        }

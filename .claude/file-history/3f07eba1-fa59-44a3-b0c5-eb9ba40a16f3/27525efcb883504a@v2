@@ -1,0 +1,195 @@
+# app.py
+# This is the main file that runs the Streamlit web application.
+# It creates a chatbot-style interface for banking customer support.
+#
+# To run this app: streamlit run app.py
+
+import streamlit as st
+from agent import get_banking_response, format_welcome_message
+
+# ── Page configuration ────────────────────────────────────────────────────────
+# Must be the FIRST Streamlit call in the script.
+st.set_page_config(
+    page_title="Our Bank - Customer Support",
+    page_icon="🏦",
+    layout="centered",
+    initial_sidebar_state="expanded",
+)
+
+# ── Custom CSS styling ────────────────────────────────────────────────────────
+st.markdown("""
+<style>
+    /* Main container */
+    .main { background-color: #f8f9fa; }
+
+    /* Header styling */
+    .bank-header {
+        background: linear-gradient(135deg, #1a3a5c 0%, #2d6a9f 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    /* Chat message styling */
+    .stChatMessage { border-radius: 10px; margin: 5px 0; }
+
+    /* Input box styling */
+    .stChatInputContainer { border-top: 2px solid #2d6a9f; padding-top: 10px; }
+
+    /* Sidebar styling */
+    .sidebar-info {
+        background-color: #e8f4fd;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #2d6a9f;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# ── Sidebar ───────────────────────────────────────────────────────────────────
+with st.sidebar:
+    st.markdown("## 🏦 Our Bank")
+    st.markdown("---")
+
+    # Quick help section
+    st.markdown("### 📋 Quick Topics")
+    st.markdown("""
+    You can ask me about:
+    - 💰 Account balance inquiry
+    - 🏦 Branch timings & services
+    - 🏧 ATM locations & limits
+    - 💳 Credit card bill & due dates
+    - 🏠 Loan products & eligibility
+    - 📝 Complaint registration
+    - 💸 Money transfers (NEFT/RTGS/UPI)
+    - 📄 KYC requirements
+    """)
+
+    st.markdown("---")
+    st.markdown("### 📞 Contact Us")
+    st.markdown("""
+    - **Customer Care:** 1800-XXX-XXXX
+    - **Credit Cards:** 1800-YYY-YYYY
+    - **Email:** support@ourbank.com
+    - **Hours:** 24x7 (toll-free)
+    """)
+
+    st.markdown("---")
+
+    # Button to clear chat history
+    if st.button("🗑️ Clear Chat", use_container_width=True):
+        # Reset the session state to start a fresh conversation
+        st.session_state.messages = []
+        st.session_state.chat_history = []
+        st.rerun()
+
+    st.markdown("---")
+    st.caption("⚠️ This AI assistant can only answer banking queries.")
+    st.caption("For personal account details, please use the mobile app or visit a branch.")
+
+# ── Main content area ─────────────────────────────────────────────────────────
+
+# Bank header banner
+st.markdown("""
+<div class="bank-header">
+    <h1>🏦 Our Bank</h1>
+    <p style="margin:0; font-size:16px; opacity:0.9;">AI-Powered Customer Support</p>
+</div>
+""", unsafe_allow_html=True)
+
+# ── Session state initialization ──────────────────────────────────────────────
+# Streamlit reruns the entire script on each interaction,
+# so we use session_state to persist data across reruns.
+
+if "messages" not in st.session_state:
+    # 'messages' is what we display in the chat UI.
+    # It stores dicts with "role" and "content" keys.
+    st.session_state.messages = []
+
+if "chat_history" not in st.session_state:
+    # 'chat_history' is what we send to the Claude API.
+    # It maintains the full conversation context for the AI.
+    st.session_state.chat_history = []
+
+if "initialized" not in st.session_state:
+    # Show the welcome message only once when the app first loads.
+    st.session_state.initialized = True
+    welcome_msg = format_welcome_message()
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": welcome_msg
+    })
+
+# ── Display chat history ───────────────────────────────────────────────────────
+# Loop through all messages and render them in the chat UI.
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+# ── Handle new user input ──────────────────────────────────────────────────────
+# st.chat_input creates the text input box at the bottom of the page.
+# It returns the user's message when they press Enter.
+if user_input := st.chat_input("Ask me anything about banking... 💬"):
+
+    # 1. Display the user's message immediately in the chat.
+    with st.chat_message("user"):
+        st.markdown(user_input)
+
+    # 2. Add the user's message to our display history.
+    st.session_state.messages.append({
+        "role": "user",
+        "content": user_input
+    })
+
+    # 3. Show a "thinking" spinner while we wait for the AI response.
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            try:
+                # Call the agent to get the AI's response.
+                # We pass the chat_history (not messages) to maintain
+                # proper conversation context for the Claude API.
+                response = get_banking_response(
+                    user_message=user_input,
+                    chat_history=st.session_state.chat_history
+                )
+
+                # Display the AI's response.
+                st.markdown(response)
+
+                # 4. Update both history lists after a successful response.
+                # Add user message to the API conversation history.
+                st.session_state.chat_history.append({
+                    "role": "user",
+                    "content": user_input
+                })
+                # Add AI response to the API conversation history.
+                st.session_state.chat_history.append({
+                    "role": "assistant",
+                    "content": response
+                })
+                # Add AI response to the display messages.
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": response
+                })
+
+            except Exception as e:
+                # Handle errors gracefully — show a friendly error message.
+                error_msg = f"⚠️ Sorry, I encountered an error: {str(e)}\n\nPlease try again or contact our helpline at 1800-XXX-XXXX."
+                st.error(error_msg)
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": error_msg
+                })
+
+# ── Footer ────────────────────────────────────────────────────────────────────
+st.markdown("---")
+st.markdown(
+    "<p style='text-align:center; color:#6c757d; font-size:12px;'>"
+    "🔒 Secure & Confidential | Our Bank © 2024 | "
+    "This chatbot provides general information only"
+    "</p>",
+    unsafe_allow_html=True
+)

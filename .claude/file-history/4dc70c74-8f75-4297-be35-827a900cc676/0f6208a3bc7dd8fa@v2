@@ -1,0 +1,57 @@
+# Intent Classifier - Determine what the user is asking about
+
+from typing import Tuple, List
+from ..shared.logger import get_logger
+
+logger = get_logger(__name__)
+
+class IntentClassifier:
+    """Classify user queries into banking categories and keywords."""
+
+    # Keyword mapping for categories
+    CATEGORY_KEYWORDS = {
+        "Account Balance": ["balance", "how much", "account", "money", "funds", "available"],
+        "Branch Information": ["branch", "location", "hours", "timing", "office", "address"],
+        "ATM Services": ["atm", "withdraw", "cash", "atm fees", "atm location"],
+        "Credit Card": ["credit card", "bill", "payment", "due date", "statement", "card"],
+        "Loan Products": ["loan", "borrow", "interest", "rate", "mortgage", "auto loan"],
+        "Complaint Registration": ["complaint", "issue", "problem", "dispute", "problem", "report"],
+        "General": ["help", "support", "security", "password", "fraud", "secure"]
+    }
+
+    def classify(self, query: str) -> Tuple[str, float, List[str]]:
+        """
+        Classify user query.
+
+        Returns:
+            Tuple of (primary_category, confidence_score, keywords_found)
+        """
+        query_lower = query.lower()
+        category_scores = {}
+
+        for category, keywords in self.CATEGORY_KEYWORDS.items():
+            score = sum(1 for kw in keywords if kw in query_lower)
+            if score > 0:
+                category_scores[category] = score
+
+        if not category_scores:
+            logger.debug(f"No category match for query: {query}")
+            return "General", 0.3, []
+
+        best_category = max(category_scores, key=category_scores.get)
+        confidence = max(0.0, min(1.0, category_scores[best_category] / 3))
+        keywords_found = [kw for category, kws in self.CATEGORY_KEYWORDS.items()
+                         if category == best_category for kw in kws if kw in query_lower]
+
+        logger.debug(f"Classified '{query}' -> {best_category} ({confidence:.2f})")
+        return best_category, confidence, keywords_found
+
+    def extract_keywords(self, query: str) -> List[str]:
+        """Extract all relevant keywords from query."""
+        query_lower = query.lower()
+        found_keywords = []
+        for keywords in self.CATEGORY_KEYWORDS.values():
+            for kw in keywords:
+                if kw in query_lower and kw not in found_keywords:
+                    found_keywords.append(kw)
+        return found_keywords

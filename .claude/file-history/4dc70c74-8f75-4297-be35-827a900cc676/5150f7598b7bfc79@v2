@@ -1,0 +1,521 @@
+# Authentication Guide - Banking Support Agent
+
+**Feature:** JWT-based authentication with role-based access control (RBAC)  
+**Added:** Step 7+ Enhancement  
+**Status:** ✅ IMPLEMENTED & TESTED
+
+---
+
+## Overview
+
+The Banking Support Agent now includes a complete authentication system with:
+- JWT (JSON Web Token) based authentication
+- Two test users with different roles
+- Role-based access control (RBAC)
+- Secure password hashing with bcrypt
+- Protected API endpoints
+- Admin dashboard
+
+---
+
+## Test Users
+
+### Regular User
+```
+Username: testuser
+Password: password123
+Role: user
+Email: testuser@bank.com
+```
+
+### Admin User
+```
+Username: admin
+Password: admin123
+Role: admin
+Email: admin@bank.com
+```
+
+---
+
+## How It Works
+
+### Architecture
+
+```
+Frontend (Streamlit)
+    ↓
+    Login with username/password
+    ↓
+Backend (FastAPI)
+    ↓
+    Verify credentials
+    ↓
+    Generate JWT token (1 hour expiry)
+    ↓
+    Return token to frontend
+    ↓
+Frontend stores token
+    ↓
+Include token in all API requests
+    ↓
+Backend validates token on each request
+```
+
+### Authentication Flow
+
+**1. User logs in:**
+```
+POST /login
+{
+  "username": "testuser",
+  "password": "password123"
+}
+
+Response:
+{
+  "access_token": "eyJhbGciOiJIUzI1NiIs...",
+  "token_type": "bearer",
+  "user": {
+    "username": "testuser",
+    "email": "testuser@bank.com",
+    "role": "user"
+  }
+}
+```
+
+**2. Frontend stores token in session:**
+```python
+st.session_state.token = response['access_token']
+st.session_state.user = response['user']
+```
+
+**3. Frontend includes token in API requests:**
+```
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+```
+
+**4. Backend validates token:**
+- Decodes JWT
+- Verifies signature
+- Checks token expiry
+- Retrieves user information
+- Checks if user is disabled
+
+**5. Protected endpoint executes:**
+- Only if token is valid
+- Returns 401 if token is invalid or expired
+
+---
+
+## API Endpoints
+
+### Public Endpoints (No Auth Required)
+
+#### Login
+```bash
+POST /login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123"
+}
+
+Response 200:
+{
+  "access_token": "...",
+  "token_type": "bearer",
+  "user": { ... }
+}
+
+Response 401:
+{
+  "detail": "Invalid username or password"
+}
+```
+
+#### Health Check
+```bash
+GET /health
+```
+
+### Protected Endpoints (Auth Required)
+
+All endpoints require `Authorization: Bearer <token>` header.
+
+#### Submit Query
+```bash
+POST /query
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "query": "How do I check my balance?",
+  "session_id": "abc123"
+}
+
+Response 200:
+{
+  "success": true,
+  "response": "...",
+  "confidence": 0.95,
+  "category": "Account Balance",
+  "faq_id": "balance_001"
+}
+
+Response 401:
+{
+  "detail": "Invalid token"
+}
+```
+
+#### Get Current User
+```bash
+GET /me
+Authorization: Bearer <token>
+
+Response 200:
+{
+  "username": "testuser",
+  "email": "testuser@bank.com",
+  "role": "user"
+}
+```
+
+#### List All FAQs
+```bash
+GET /faqs
+Authorization: Bearer <token>
+
+Response 200:
+[
+  {
+    "id": "balance_001",
+    "category": "Account Balance",
+    "question": "How do I check my balance?",
+    "answer": "..."
+  },
+  ...
+]
+```
+
+#### Get Categories
+```bash
+GET /categories
+Authorization: Bearer <token>
+
+Response 200:
+{
+  "categories": [
+    "Account Balance",
+    "ATM Services",
+    ...
+  ]
+}
+```
+
+#### Get Specific FAQ
+```bash
+GET /faq/{faq_id}
+Authorization: Bearer <token>
+
+Response 200:
+{
+  "id": "balance_001",
+  "category": "Account Balance",
+  "question": "How do I check my balance?",
+  "answer": "..."
+}
+```
+
+### Admin-Only Endpoints
+
+#### View System Stats (Admin Only)
+```bash
+GET /admin/stats
+Authorization: Bearer <admin_token>
+
+Response 200:
+{
+  "total_faqs": 30,
+  "categories": [...],
+  "admin_user": "admin",
+  "access_level": "admin"
+}
+
+Response 403:
+{
+  "detail": "Admin access required"
+}
+```
+
+---
+
+## Using with cURL
+
+### Login Example
+```bash
+# 1. Login and get token
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"password123"}' \
+  | grep -o '"access_token":"[^"]*' | cut -d'"' -f4)
+
+echo "Token: $TOKEN"
+
+# 2. Use token in requests
+curl -H "Authorization: Bearer $TOKEN" \
+  http://127.0.0.1:8000/categories
+
+# 3. Submit query
+curl -X POST http://127.0.0.1:8000/query \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"How do I check my balance?"}'
+```
+
+---
+
+## Using with Python
+
+```python
+import requests
+
+# Login
+response = requests.post(
+    "http://127.0.0.1:8000/login",
+    json={
+        "username": "testuser",
+        "password": "password123"
+    }
+)
+
+token = response.json()["access_token"]
+headers = {"Authorization": f"Bearer {token}"}
+
+# Get current user
+user = requests.get(
+    "http://127.0.0.1:8000/me",
+    headers=headers
+).json()
+
+print(f"Logged in as: {user['username']} ({user['role']})")
+
+# Submit query
+result = requests.post(
+    "http://127.0.0.1:8000/query",
+    headers=headers,
+    json={"query": "What are your branch hours?"}
+).json()
+
+print(f"Response: {result['response']}")
+```
+
+---
+
+## Frontend Usage
+
+### Login Screen
+
+When you start the frontend, you'll see a login screen:
+
+1. Enter username and password
+2. Click "Login"
+3. On success, redirected to chat interface
+4. Token stored in session state
+
+### User Info in Sidebar
+
+After login, sidebar shows:
+- Current username
+- Email
+- Role (User/Admin)
+
+### Admin Features
+
+If you log in as admin:
+- "View System Stats" button appears in sidebar
+- Shows total FAQs, categories, admin info
+- Regular users cannot access this
+
+### Logout
+
+Click "Logout" button in sidebar to:
+- Clear session state
+- Remove token
+- Return to login screen
+
+---
+
+## Security Features
+
+✅ **Password Hashing:** bcrypt with salt
+✅ **JWT Signing:** HS256 algorithm
+✅ **Token Expiry:** 60 minutes default
+✅ **Role-Based Access:** Admin vs User roles
+✅ **Disabled Users:** Accounts can be disabled
+✅ **Input Validation:** Username/password constraints
+✅ **Token Validation:** Signature and expiry verification
+
+## Production Security Notes
+
+⚠️ **IMPORTANT FOR PRODUCTION:**
+
+1. **Secret Key:**
+   - Current: Hardcoded in auth.py
+   - Production: Load from environment variable
+   ```python
+   SECRET_KEY = os.getenv("SECRET_KEY")
+   ```
+
+2. **Database:**
+   - Current: In-memory dictionary
+   - Production: Use PostgreSQL/MongoDB
+
+3. **Password Reset:**
+   - Current: Not implemented
+   - Production: Add password reset flow
+
+4. **HTTPS:**
+   - Current: HTTP only
+   - Production: Must use HTTPS
+
+5. **Token Refresh:**
+   - Current: 60-minute expiry
+   - Production: Add refresh token endpoint
+
+6. **Rate Limiting:**
+   - Current: No rate limits
+   - Production: Add login attempt limits
+
+7. **Audit Logging:**
+   - Current: Basic logging
+   - Production: Log all auth events
+
+---
+
+## Testing
+
+Run authentication tests:
+```bash
+pytest banking_agent/tests/test_auth.py -v
+```
+
+Test coverage includes:
+- Password hashing and verification
+- User authentication (success and failure)
+- Token creation and validation
+- Role-based checks
+- Admin access control
+- Test user existence
+
+Expected result: **13 tests, all passing**
+
+---
+
+## Configuration
+
+Edit `banking_agent/backend/auth.py` to customize:
+
+### Token Expiry (line 8)
+```python
+ACCESS_TOKEN_EXPIRE_MINUTES = 60  # Change to desired minutes
+```
+
+### Algorithm (line 7)
+```python
+ALGORITHM = "HS256"  # HS256, HS384, HS512, RS256, etc.
+```
+
+### Add New User
+```python
+USERS_DB["newuser"] = UserInDB(
+    username="newuser",
+    email="newuser@bank.com",
+    role="user",  # or "admin"
+    hashed_password=pwd_context.hash("password123"),
+    disabled=False
+)
+```
+
+---
+
+## Troubleshooting
+
+### "Invalid username or password"
+- Check spelling (case-sensitive)
+- Test credentials: testuser/password123 or admin/admin123
+- Verify user exists in USERS_DB
+
+### "Missing or invalid authorization header"
+- Check Authorization header format: `Bearer <token>`
+- Token should start with "Bearer " (with space)
+- No other header format accepted
+
+### "Invalid token"
+- Token may have expired (60 minutes default)
+- Login again to get new token
+- Check token wasn't modified
+
+### "Admin access required"
+- Only admin user can access /admin/stats
+- Login with admin/admin123
+- Regular testuser cannot access admin endpoints
+
+### Token not working
+- Verify token format: `Authorization: Bearer eyJ...`
+- Check token hasn't expired
+- Try logging in again
+
+---
+
+## Files Changed/Added
+
+**New Files:**
+- `banking_agent/backend/auth.py` - Authentication module
+- `banking_agent/tests/test_auth.py` - Auth tests (13 tests)
+- `AUTH_GUIDE.md` - This documentation
+
+**Modified Files:**
+- `banking_agent/backend/api.py` - Added auth endpoints, protections
+- `banking_agent/frontend/ui.py` - Added login UI, auth state
+- `requirements.txt` - Added auth dependencies
+
+**New Tests:** 13 unit tests for authentication
+
+---
+
+## What's Next?
+
+### Future Enhancements
+- [ ] Database-backed user storage (PostgreSQL)
+- [ ] Password reset functionality
+- [ ] User registration endpoint
+- [ ] Two-factor authentication (2FA)
+- [ ] Social login (Google, Microsoft)
+- [ ] Token refresh endpoint
+- [ ] Login attempt rate limiting
+- [ ] Comprehensive audit logging
+- [ ] User management admin panel
+- [ ] OAuth2 support
+
+---
+
+## Summary
+
+✅ **Authentication enabled** - JWT tokens protect API  
+✅ **Two test users** - Admin + regular user roles  
+✅ **Role-based access** - Admin-only endpoints  
+✅ **Secure passwords** - bcrypt hashing  
+✅ **Protected endpoints** - All query endpoints require auth  
+✅ **Login UI** - Streamlit login screen  
+✅ **Comprehensive tests** - 13 authentication tests  
+
+The system is now secure and ready for multi-user scenarios!
+
+---
+
+**Version:** 1.0  
+**Last Updated:** 2024-01-18  
+**Status:** ✅ Production-Ready (for POC)

@@ -1,0 +1,195 @@
+Claude Code Case Study Master Prompt
+
+Objective:
+Create a complete end-to-end case study demonstrating Claude Code's ability to perform a large-scale software engineering project using a specification-driven workflow.
+
+The case study must showcase:
+- Requirement gathering
+- Spec creation
+- Multi-repository development
+- Parallel sub-agent execution
+- Automated testing
+- CI/CD validation
+- Observability
+- Security checks
+- Production readiness
+
+Case Study Theme:
+RetailSphere Inc. – a fictional retail analytics company.
+
+Migration Goal:
+Split a monolithic customer analytics platform into two repositories:
+
+Repository A: customer-insights-api
+Technology:
+- Node.js
+- Express
+- PostgreSQL
+- JWT Authentication
+
+Repository B: customer-insights-dashboard
+Technology:
+- React
+- TypeScript
+- Material UI
+
+STEP 1 – CREATE SPECIFICATION
+Generate requirements.md
+
+Include:
+- Customer Profile Management
+- Purchase Analytics
+- Recommendation Engine
+- Security Requirements
+- Non-Functional Requirements
+- Minimum 25 Acceptance Criteria
+
+STEP 2 – ARCHITECTURE DESIGN
+Generate architecture.md
+
+Include:
+- Current Monolith Architecture
+- Target Two-Repository Architecture
+- OpenAPI 3.1 Specification
+- Customer APIs
+- Analytics APIs
+- Recommendation APIs
+
+STEP 3 – BRANCH STRATEGY
+Create:
+- main
+- feature/customer-api
+- feature/analytics-api
+- feature/recommendations-api
+- feature/react-dashboard
+- feature/admin-panel
+
+STEP 4 – PARALLEL SUBAGENTS
+
+Subagent A:
+Customer APIs
+
+Subagent B:
+Analytics APIs
+
+Subagent C:
+Dashboard Development
+
+Subagent D:
+Admin Portal
+
+All agents must reference the same specification.
+
+STEP 5 – DUMMY DATA GENERATION
+
+Generate:
+- 1000 Customers
+- 10000 Purchases
+- Recommendation Dataset
+
+STEP 6 – VALIDATION GATES
+
+Pre-Tool Validation:
+- Block direct DB writes
+- Block hardcoded secrets
+- Validate environment variables
+- Ensure tests exist
+
+Post-Tool Validation:
+Backend:
+- ESLint
+- Jest
+- Integration Tests
+
+Frontend:
+- ESLint
+- React Testing Library
+- Cypress
+
+STEP 7 – AUTOMATED TESTING
+
+Minimum:
+- 50 Unit Tests
+- 20 Integration Tests
+- 10 E2E Tests
+
+All tests must pass.
+
+STEP 8 – OBSERVABILITY
+
+Implement:
+- OpenTelemetry
+- Structured Logging
+- Prometheus Metrics
+
+Generate:
+observability-report.md
+
+STEP 9 – SECURITY REVIEW
+
+Generate:
+security-review.md
+
+Include:
+- Vulnerability Scan
+- Secrets Scan
+- RBAC Validation
+
+STEP 10 – CI/CD PIPELINE
+
+Generate:
+.github/workflows
+
+Include:
+- Build
+- Test
+- Security Scan
+- Deployment Validation
+
+STEP 11 – PRODUCTION READINESS
+
+Generate:
+production-readiness.md
+
+Include:
+- Scalability
+- Security
+- Monitoring
+- Disaster Recovery
+- Documentation
+
+STEP 12 – DEPLOYMENT SIMULATION
+
+Simulate:
+- Development
+- Staging
+- Production
+
+Generate deployment logs.
+
+STEP 13 – FINAL CASE STUDY REPORT
+
+Generate:
+case-study.md
+
+Include:
+- Project Title
+- Scenario
+- Spec Driven Development
+- Parallel Execution
+- Validation Results
+- Observability Results
+- Security Results
+- Outcome Metrics
+
+Success Criteria:
+- Spec Driven Engineering
+- Multi-Repository Architecture
+- Parallel Subagent Execution
+- Automated Validation
+- Full Testing Coverage
+- Observability
+- Security Compliance
+- Production Readiness
+- Deployment Simulation
+- Zero Manual Code Edits

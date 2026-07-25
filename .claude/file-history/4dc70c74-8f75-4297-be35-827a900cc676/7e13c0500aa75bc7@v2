@@ -1,0 +1,11 @@
+# Backend configuration
+
+import os
+
+# API Settings
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+
+# Response settings
+MAX_RESPONSE_LENGTH = 2000
+SIMILARITY_THRESHOLD = 0.5

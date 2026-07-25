@@ -1,0 +1,122 @@
+# Tests for authentication module
+
+import pytest
+from banking_agent.backend.auth import (
+    verify_password, get_password_hash, authenticate_user,
+    create_access_token, decode_token, get_current_user,
+    is_admin, is_user, USERS_DB
+)
+
+def test_password_hashing():
+    """Test password hashing."""
+    password = "test_password_123"
+    hashed = get_password_hash(password)
+    assert hashed != password, "Hashed password should not match plain text"
+    assert verify_password(password, hashed), "Should verify correct password"
+    assert not verify_password("wrong_password", hashed), "Should not verify wrong password"
+
+def test_authenticate_user_success():
+    """Test successful user authentication."""
+    user = authenticate_user("testuser", "password123")
+    assert user is not None, "Should authenticate test user"
+    assert user.username == "testuser"
+    assert user.role == "user"
+
+def test_authenticate_admin_success():
+    """Test successful admin authentication."""
+    user = authenticate_user("admin", "admin123")
+    assert user is not None, "Should authenticate admin user"
+    assert user.username == "admin"
+    assert user.role == "admin"
+
+def test_authenticate_user_wrong_password():
+    """Test authentication with wrong password."""
+    user = authenticate_user("testuser", "wrongpassword")
+    assert user is None, "Should reject wrong password"
+
+def test_authenticate_user_nonexistent():
+    """Test authentication for non-existent user."""
+    user = authenticate_user("nonexistent", "password123")
+    assert user is None, "Should reject non-existent user"
+
+def test_create_access_token():
+    """Test JWT token creation."""
+    token = create_access_token(
+        data={"sub": "testuser", "role": "user"}
+    )
+    assert token is not None, "Should create token"
+    assert isinstance(token, str), "Token should be string"
+    assert len(token) > 0, "Token should not be empty"
+
+def test_decode_token_valid():
+    """Test decoding valid token."""
+    token = create_access_token(
+        data={"sub": "testuser", "role": "user"}
+    )
+    token_data = decode_token(token)
+    assert token_data is not None, "Should decode valid token"
+    assert token_data.username == "testuser"
+    assert token_data.role == "user"
+
+def test_decode_token_invalid():
+    """Test decoding invalid token."""
+    token_data = decode_token("invalid_token_xyz")
+    assert token_data is None, "Should return None for invalid token"
+
+def test_get_current_user():
+    """Test getting user from token."""
+    token = create_access_token(
+        data={"sub": "testuser", "role": "user"}
+    )
+    user = get_current_user(token)
+    assert user is not None, "Should get user from valid token"
+    assert user.username == "testuser"
+    assert not user.disabled, "User should not be disabled"
+
+def test_get_current_user_invalid_token():
+    """Test getting user with invalid token."""
+    user = get_current_user("invalid_token")
+    assert user is None, "Should return None for invalid token"
+
+def test_is_admin():
+    """Test admin role check."""
+    admin_user = USERS_DB["admin"]
+    testuser = USERS_DB["testuser"]
+    assert is_admin(admin_user), "Admin user should be admin"
+    assert not is_admin(testuser), "Test user should not be admin"
+
+def test_is_user():
+    """Test user role check."""
+    admin_user = USERS_DB["admin"]
+    testuser = USERS_DB["testuser"]
+    assert is_user(admin_user), "Admin is also a user"
+    assert is_user(testuser), "Test user should be user"
+
+def test_disabled_user():
+    """Test that disabled users cannot login."""
+    # Temporarily disable testuser
+    original_disabled = USERS_DB["testuser"].disabled
+    USERS_DB["testuser"].disabled = True
+
+    user = get_current_user(
+        create_access_token(data={"sub": "testuser", "role": "user"})
+    )
+    assert user is None, "Disabled user should not be retrieved"
+
+    # Restore disabled state
+    USERS_DB["testuser"].disabled = original_disabled
+
+def test_token_contains_role():
+    """Test that token contains role information."""
+    token = create_access_token(
+        data={"sub": "admin", "role": "admin"}
+    )
+    token_data = decode_token(token)
+    assert token_data.role == "admin", "Token should contain role"
+
+def test_users_exist():
+    """Test that test users exist in database."""
+    assert "testuser" in USERS_DB, "Test user should exist"
+    assert "admin" in USERS_DB, "Admin user should exist"
+    assert USERS_DB["testuser"].email == "testuser@bank.com"
+    assert USERS_DB["admin"].email == "admin@bank.com"

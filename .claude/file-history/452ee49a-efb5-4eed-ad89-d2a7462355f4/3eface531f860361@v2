@@ -1,0 +1,44 @@
+.document-upload {
+  border: 2px dashed #2a5298;
+  border-radius: 8px;
+  padding: 1.5rem;
+  background-color: #f9f9f9;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.document-upload.drag-over {
+  background-color: #e3f2fd;
+  border-color: #1e3c72;
+  box-shadow: 0 0 8px rgba(30, 60, 114, 0.2);
+}
+
+.upload-button {
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  font-weight: 500;
+}
+
+.upload-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+}
+
+.upload-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.upload-hint {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}

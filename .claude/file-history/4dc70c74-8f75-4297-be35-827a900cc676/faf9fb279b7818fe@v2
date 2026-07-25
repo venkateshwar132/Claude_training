@@ -1,0 +1,112 @@
+{
+  "name": "Banking Support Agent",
+  "environment": "development",
+  "agents": {
+    "backend_agent": {
+      "role": "Backend Development",
+      "description": "Builds and maintains the knowledge base, intent classifier, and API logic",
+      "focus": ["banking_agent/backend/**"],
+      "responsibilities": [
+        "Knowledge base loading and searching",
+        "Intent classification logic",
+        "Response generation",
+        "FastAPI endpoints",
+        "Error handling"
+      ],
+      "context_budget": 30000,
+      "model": "claude-opus-4-8"
+    },
+    "frontend_agent": {
+      "role": "Frontend Development",
+      "description": "Builds and maintains the Streamlit user interface",
+      "focus": ["banking_agent/frontend/**"],
+      "responsibilities": [
+        "Streamlit UI components",
+        "Session management",
+        "Response formatting",
+        "Error display",
+        "User experience"
+      ],
+      "context_budget": 25000,
+      "model": "claude-opus-4-8"
+    },
+    "qa_agent": {
+      "role": "QA & Code Review",
+      "description": "Reviews code quality, runs tests, and validates integration",
+      "focus": ["banking_agent/**", "tests/**"],
+      "responsibilities": [
+        "Code review for bugs and security",
+        "Integration testing",
+        "Performance validation",
+        "Test coverage analysis",
+        "Deployment checklist"
+      ],
+      "context_budget": 40000,
+      "model": "claude-opus-4-8"
+    },
+    "orchestrator": {
+      "role": "Main Orchestrator",
+      "description": "Coordinates all agents, manages delegation, and oversees execution",
+      "responsibilities": [
+        "Agent supervision",
+        "Conflict resolution",
+        "State synchronization",
+        "Deployment coordination",
+        "Progress tracking"
+      ],
+      "context_budget": 50000,
+      "model": "claude-opus-4-8"
+    }
+  },
+  "communication": {
+    "protocol": "json_rpc",
+    "timeout_seconds": 30,
+    "retry_count": 3,
+    "message_format": {
+      "type": "object",
+      "properties": {
+        "agent": {"type": "string"},
+        "action": {"type": "string"},
+        "payload": {"type": "object"}
+      }
+    }
+  },
+  "context_management": {
+    "total_budget": 200000,
+    "allocation": {
+      "problem_statement": "5000 tokens",
+      "architecture": "5000 tokens",
+      "agent_guidelines": "10000 tokens",
+      "backend_code": "30000 tokens",
+      "frontend_code": "25000 tokens",
+      "test_code": "15000 tokens",
+      "qa_findings": "20000 tokens",
+      "shared_utilities": "5000 tokens"
+    },
+    "memory_policy": {
+      "keep_latest_n_prompts": 8,
+      "store_only_decisions": true,
+      "summarize_older_exchanges": true
+    }
+  },
+  "testing": {
+    "unit_tests": true,
+    "integration_tests": true,
+    "coverage_threshold": 80,
+    "test_framework": "pytest"
+  },
+  "deployment": {
+    "pre_checks": [
+      "All tests passing",
+      "Code coverage > 80%",
+      "Zero critical bugs",
+      "Backend health check",
+      "Frontend renders"
+    ],
+    "deployment_order": [
+      "backend_api",
+      "frontend_ui",
+      "health_check"
+    ]
+  }
+}

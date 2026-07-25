@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Jupyter Lab
+Comment=Launch Jupyter Lab
+Exec=bash -c "source /home/labuser/venv/bin/activate && jupyter lab"
+Icon=/home/labuser/.local/share/icons/jupyter.png
+Terminal=false
+Type=Application
+Categories=Development;Science;
+Path=
+StartupNotify=false

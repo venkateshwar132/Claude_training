@@ -1,0 +1,193 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    🏦 BANKING RAG CHATBOT - QUICK REFERENCE                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📍 PROJECT LOCATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   /home/labuser/day4_2/banking-rag
+
+
+🚀 START THE APP (3 SIMPLE STEPS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Step 1: Set up API key
+   ✓ Go to: https://console.anthropic.com
+   ✓ Copy your key (looks like: sk-ant-v0-...)
+   ✓ Edit: /home/labuser/day4_2/banking-rag/backend/.env
+   ✓ Paste key and save
+
+Step 2: Start Backend (Terminal 1)
+   $ cd /home/labuser/day4_2/banking-rag
+   $ ./run-backend.sh
+
+   OR manually:
+   $ cd backend && npm run dev
+
+   ✓ Watch for: "Banking RAG backend running on port 5000"
+
+Step 3: Start Frontend (Terminal 2)
+   $ cd /home/labuser/day4_2/banking-rag
+   $ ./run-frontend.sh
+
+   OR manually:
+   $ cd frontend && npm start
+
+   ✓ Browser will open automatically
+
+
+🌐 WHAT'S RUNNING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   Backend:  http://localhost:5000
+   Frontend: http://localhost:3000  👈 CLICK HERE
+
+
+🧪 TEST IT OUT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Upload Document
+   ✓ Click "📄 Upload Document" button
+   ✓ Select: /home/labuser/day4_2/banking-rag/sample_documents/banking_guide.txt
+   ✓ Wait for success message
+
+2. Ask a Question
+   ✓ Type in chat box: "What are the interest rates?"
+   ✓ Press Enter
+   ✓ Wait for AI response with sources
+
+
+💬 TRY THESE QUESTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+   • "What fees do checking accounts have?"
+   • "How do I report fraud?"
+   • "Tell me about mortgage rates"
+   • "What are the overdraft protection options?"
+   • "What types of savings accounts are available?"
+
+
+⚙️  COMMON COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Backend:
+   npm run dev        Start in development mode (with reload)
+   npm start          Start normally
+   npm install        Install dependencies
+
+Frontend:
+   npm start          Start development server
+   npm run build      Create production build
+   npm install        Install dependencies
+
+
+🔧 WHERE THINGS ARE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+API Key:
+   File: /home/labuser/day4_2/banking-rag/backend/.env
+   Var:  ANTHROPIC_API_KEY
+
+Database:
+   File: /home/labuser/day4_2/banking-rag/backend/banking_rag.db
+   Type: SQLite (auto-created)
+
+Code - Backend:
+   API Server:        backend/server.js
+   Database:          backend/db.js
+   RAG Service:       backend/ragService.js
+   Embeddings:        backend/embeddings.js
+   Document Parser:   backend/documentProcessor.js
+
+Code - Frontend:
+   Main App:          frontend/src/App.jsx
+   Chat Component:    frontend/src/components/ChatInterface.jsx
+   Upload Component:  frontend/src/components/DocumentUpload.jsx
+   Document List:     frontend/src/components/DocumentList.jsx
+
+Docs:
+   START_HERE.md      👈 Read this first!
+   GETTING_STARTED.md Full setup guide
+   README.md          Complete documentation
+
+
+❓ TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: "ANTHROPIC_API_KEY is not set"
+Solution: Check .env file has your key with no extra spaces
+
+Problem: "Cannot GET /api/documents"
+Solution: Backend not running? Restart: cd backend && npm run dev
+
+Problem: Page won't load
+Solution: Frontend not running? Restart: cd frontend && npm start
+
+Problem: First query is slow
+Solution: Normal! Embeddings model loads on first use (~500MB)
+
+Problem: Upload button does nothing
+Solution: Check browser console (F12) for errors
+
+Problem: Module not found
+Solution: Run: npm install in backend and frontend folders
+
+
+📊 PROJECT STATS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Files Created:       31
+Lines of Code:       ~900
+Backend:             Express + Node.js
+Frontend:            React 18
+Database:            SQLite with embeddings
+AI Model:            Claude Opus 4.8
+Deployment:          Docker ready
+
+
+💡 KEY FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✓ Upload PDF/TXT files
+✓ Semantic document search
+✓ AI-powered responses
+✓ Source citations
+✓ Banking-focused system prompt
+✓ Modern chat interface
+✓ Real-time messaging
+✓ Document management
+
+
+🎯 NEXT STEPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Set up API key from console.anthropic.com
+2. Start both servers (backend + frontend)
+3. Click: http://localhost:3000
+4. Upload sample document
+5. Ask a question and enjoy!
+
+
+📞 NEED HELP?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Read the docs:
+   START_HERE.md ........ Quick orientation
+   GETTING_STARTED.md .. Step-by-step setup
+   README.md ............ Full documentation
+
+Check your setup:
+   ✓ Node.js 18+ installed? (node -v)
+   ✓ npm installed? (npm -v)
+   ✓ API key in .env? (cat backend/.env)
+   ✓ Backend running? (npm run dev)
+   ✓ Frontend running? (npm start)
+
+
+═════════════════════════════════════════════════════════════════════════════
+
+                            READY TO GO! 🚀
+
+         Start the servers and open http://localhost:3000
+
+═════════════════════════════════════════════════════════════════════════════

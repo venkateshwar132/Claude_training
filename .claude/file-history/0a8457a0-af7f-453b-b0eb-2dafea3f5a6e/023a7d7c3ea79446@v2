@@ -1,0 +1,95 @@
+import React from 'react';
+import { Box, Typography, Card, CardContent, Grid, Switch, FormControlLabel } from '@mui/material';
+
+const AdminPanel: React.FC = () => {
+  const [featureFlags, setFeatureFlags] = React.useState({
+    recommendations: true,
+    cohortAnalysis: true,
+    advancedSegmentation: true,
+    exportData: true,
+  });
+
+  const handleToggle = (key: keyof typeof featureFlags) => {
+    setFeatureFlags((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  return (
+    <Box>
+      <Typography variant="h4" gutterBottom sx={{ mb: 4, fontWeight: 'bold' }}>
+        Admin Dashboard
+      </Typography>
+
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                Feature Flags
+              </Typography>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {Object.entries(featureFlags).map(([key, value]) => (
+                  <FormControlLabel
+                    key={key}
+                    control={
+                      <Switch
+                        checked={value}
+                        onChange={() => handleToggle(key as keyof typeof featureFlags)}
+                      />
+                    }
+                    label={key.replace(/([A-Z])/g, ' $1').trim()}
+                  />
+                ))}
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                System Status
+              </Typography>
+              <Typography variant="body2" color="textSecondary" paragraph>
+                API: <strong style={{ color: 'green' }}>Healthy</strong>
+              </Typography>
+              <Typography variant="body2" color="textSecondary" paragraph>
+                Database: <strong style={{ color: 'green' }}>Connected</strong>
+              </Typography>
+              <Typography variant="body2" color="textSecondary" paragraph>
+                Cache: <strong style={{ color: 'green' }}>Active</strong>
+              </Typography>
+              <Typography variant="body2" color="textSecondary">
+                Uptime: <strong>99.5%</strong>
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                Configuration
+              </Typography>
+              <Typography variant="body2" color="textSecondary">
+                Rate Limit: 1000 requests/minute
+              </Typography>
+              <Typography variant="body2" color="textSecondary">
+                JWT Expiry: 1 hour
+              </Typography>
+              <Typography variant="body2" color="textSecondary">
+                Data Retention: 30 days
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+    </Box>
+  );
+};
+
+export default AdminPanel;

@@ -1,0 +1,60 @@
+# Session Manager - Handle conversation history and state
+
+from typing import List, Dict
+from datetime import datetime
+from ..shared.logger import get_logger
+
+logger = get_logger(__name__)
+
+class SessionManager:
+    """Manage user session and conversation history."""
+
+    def __init__(self, session_id: str = None):
+        self.session_id = session_id or self._generate_session_id()
+        self.messages: List[Dict] = []
+        self.created_at = datetime.now()
+        logger.info(f"Initialized session: {self.session_id}")
+
+    def add_message(self, role: str, content: str, faq_id: str = None) -> None:
+        """Add a message to conversation history."""
+        message = {
+            'role': role,
+            'content': content,
+            'timestamp': datetime.now().isoformat(),
+            'faq_id': faq_id
+        }
+        self.messages.append(message)
+        logger.debug(f"Added {role} message: {content[:50]}...")
+
+    def get_messages(self) -> List[Dict]:
+        """Get all messages in session."""
+        return self.messages
+
+    def get_last_n_messages(self, n: int = 5) -> List[Dict]:
+        """Get last N messages from conversation."""
+        return self.messages[-n:] if len(self.messages) >= n else self.messages
+
+    def clear_history(self) -> None:
+        """Clear conversation history."""
+        self.messages = []
+        logger.info(f"Cleared history for session {self.session_id}")
+
+    def get_summary(self) -> Dict:
+        """Get session summary."""
+        user_msgs = [m for m in self.messages if m['role'] == 'user']
+        bot_msgs = [m for m in self.messages if m['role'] == 'assistant']
+
+        return {
+            'session_id': self.session_id,
+            'created_at': self.created_at.isoformat(),
+            'total_messages': len(self.messages),
+            'user_messages': len(user_msgs),
+            'bot_messages': len(bot_msgs),
+            'duration_seconds': (datetime.now() - self.created_at).total_seconds()
+        }
+
+    @staticmethod
+    def _generate_session_id() -> str:
+        """Generate a unique session ID."""
+        import uuid
+        return str(uuid.uuid4())[:8]

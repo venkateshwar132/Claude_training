@@ -1,0 +1,164 @@
+import { Router, Request, Response, NextFunction } from 'express';
+import { PrismaClient } from '@prisma/client';
+import { v4 as uuidv4 } from 'uuid';
+
+const router = Router();
+
+interface AuthRequest extends Request {
+  user?: { id: string; email: string; role: string };
+}
+
+export const getCustomerRoutes = (prisma: PrismaClient) => {
+  router.get('/', async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const page = Math.max(1, parseInt(req.query.page as string) || 1);
+      const limit = Math.min(500, Math.max(1, parseInt(req.query.limit as string) || 50));
+      const skip = (page - 1) * limit;
+
+      const [customers, total] = await Promise.all([
+        prisma.customer.findMany({
+          take: limit,
+          skip: skip,
+          where: {
+            isActive: req.query.active !== 'false',
+          },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
+            registeredAt: true,
+            lastLoginAt: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        }),
+        prisma.customer.count({ where: { isActive: true } }),
+      ]);
+
+      res.json({
+        data: customers,
+        pagination: {
+          page,
+          limit,
+          total,
+          pages: Math.ceil(total / limit),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post('/', async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const { firstName, lastName, email, phone } = req.body;
+
+      if (!firstName || !lastName || !email) {
+        return res.status(400).json({
+          code: 'VALIDATION_ERROR',
+          message: 'firstName, lastName, and email are required',
+        });
+      }
+
+      const existingCustomer = await prisma.customer.findUnique({
+        where: { email },
+      });
+
+      if (existingCustomer && existingCustomer.isActive) {
+        return res.status(409).json({
+          code: 'DUPLICATE_EMAIL',
+          message: 'Email already exists',
+        });
+      }
+
+      const customer = await prisma.customer.create({
+        data: {
+          id: uuidv4(),
+          firstName,
+          lastName,
+          email,
+          phone: phone || null,
+          registeredAt: new Date(),
+          isActive: true,
+        },
+      });
+
+      res.status(201).json(customer);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get('/:id', async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const customer = await prisma.customer.findUnique({
+        where: { id: req.params.id },
+      });
+
+      if (!customer) {
+        return res.status(404).json({
+          code: 'NOT_FOUND',
+          message: 'Customer not found',
+        });
+      }
+
+      res.json(customer);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.patch('/:id', async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      const { firstName, lastName, phone } = req.body;
+
+      const customer = await prisma.customer.update({
+        where: { id: req.params.id },
+        data: {
+          ...(firstName && { firstName }),
+          ...(lastName && { lastName }),
+          ...(phone !== undefined && { phone }),
+          updatedAt: new Date(),
+        },
+      });
+
+      res.json(customer);
+    } catch (error) {
+      if ((error as any).code === 'P2025') {
+        return res.status(404).json({
+          code: 'NOT_FOUND',
+          message: 'Customer not found',
+        });
+      }
+      next(error);
+    }
+  });
+
+  router.delete('/:id', async (req: AuthRequest, res: Response, next: NextFunction) => {
+    try {
+      await prisma.customer.update({
+        where: { id: req.params.id },
+        data: {
+          isActive: false,
+          updatedAt: new Date(),
+        },
+      });
+
+      res.status(204).send();
+    } catch (error) {
+      if ((error as any).code === 'P2025') {
+        return res.status(404).json({
+          code: 'NOT_FOUND',
+          message: 'Customer not found',
+        });
+      }
+      next(error);
+    }
+  });
+
+  return router;
+};
+
+export default router;
