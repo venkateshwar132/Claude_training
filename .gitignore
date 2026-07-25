@@ -10,3 +10,6 @@ node_modules/
 .DS_Store
 *.log
 .idea/
+Downloads/*.ipynb
+.bashrc
+.claude/projects/
