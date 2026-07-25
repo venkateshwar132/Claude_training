@@ -1,0 +1,100 @@
+# OpenTelemetry Collector Configuration
+# Receives, processes, and exports traces and metrics to multiple backends
+
+receivers:
+  # OTLP receiver for gRPC (port 4317)
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+  # Prometheus receiver for scraping metrics
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: 'otel-collector'
+          scrape_interval: 10s
+          static_configs:
+            - targets: ['localhost:8888']
+        - job_name: 'banking-agent'
+          scrape_interval: 10s
+          static_configs:
+            - targets: ['localhost:8889']
+
+processors:
+  # Batch processor for efficiency
+  batch:
+    send_batch_size: 1024
+    timeout: 10s
+    send_batch_max_size: 2048
+
+  # Memory limiter to prevent OOM
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+
+  # Attributes processor to add custom attributes
+  attributes:
+    actions:
+      - key: service.version
+        value: "1.0.0"
+        action: upsert
+      - key: deployment.environment
+        value: development
+        action: upsert
+
+  # Resource detection processor
+  resourcedetection:
+    detectors: ["env", "system"]
+    timeout: 5s
+
+exporters:
+  # Prometheus exporter for metrics
+  prometheus:
+    endpoint: "0.0.0.0:8888"
+    namespace: banking_agent
+
+  # OTLP exporter for Grafana Tempo (traces)
+  # Configure to send traces to Tempo or any OTLP backend
+  otlp:
+    endpoint: "tempo:4317"
+    tls:
+      insecure: true
+
+  # Jaeger exporter alternative (for Jaeger backend)
+  jaeger:
+    endpoint: "jaeger:14250"
+    tls:
+      insecure: true
+
+  # Logs exporter (if using Loki for logs)
+  logging:
+    loglevel: debug
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes, resourcedetection, batch]
+      exporters: [otlp, jaeger, logging]
+
+    metrics:
+      receivers: [otlp, prometheus]
+      processors: [memory_limiter, attributes, resourcedetection, batch]
+      exporters: [prometheus, logging]
+
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes, resourcedetection, batch]
+      exporters: [logging]
+
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      level: detailed
+      addresses:
+        - localhost:8888

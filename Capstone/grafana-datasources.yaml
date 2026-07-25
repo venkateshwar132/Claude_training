@@ -1,0 +1,46 @@
+apiVersion: 1
+
+datasources:
+  # Prometheus - Metrics
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 10s
+    editable: true
+
+  # Tempo - Traces
+  - name: Tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    jsonData:
+      tracesToMetrics:
+        enabled: true
+        datasourceUid: prometheus
+      serviceMapsEnabled: true
+      nodeGraphEnabled: true
+    editable: true
+
+  # Loki - Logs
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      maxLines: 1000
+      derivedFields:
+        - name: traceID
+          matcherRegex: 'trace_id=(\w+)'
+          url: '$${__value.raw}'
+          datasourceUid: tempo
+    editable: true
+
+  # Jaeger - Alternative Traces (if preferred)
+  - name: Jaeger
+    type: jaeger
+    access: proxy
+    url: http://tempo:16686
+    editable: true

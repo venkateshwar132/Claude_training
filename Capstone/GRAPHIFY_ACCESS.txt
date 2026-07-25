@@ -1,0 +1,151 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                  SMART BANKING AGENT - KNOWLEDGE GRAPH                     ║
+║                       LOCAL DEPLOYMENT COMPLETE                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📊 GRAPH STATISTICS
+──────────────────
+  Nodes:        366 relational entities
+  Edges:        535 relationships  
+  Communities:  37 clusters with labels
+  God Nodes:    10 central connectors
+  Files:        91 analyzed (30 code + 61 docs)
+  Coverage:     All 7 rules, 11 agents, deployment, observability, governance
+
+🚀 QUICK ACCESS - CHOOSE ONE METHOD
+───────────────────────────────────
+
+METHOD 1: DIRECT FILE (FASTEST - NO SERVER)
+────────────────────────────────────────
+  📂 Open this file in your browser:
+  
+    file:///home/labuser/Capstone/graphify-out/graph.html
+
+  Or double-click the file in your file explorer:
+    graphify-out/graph.html
+
+  ✓ Works immediately, no setup needed
+  ✓ Fully interactive (search, zoom, drag)
+  ✓ All features work offline
+
+─────────────────────────────────────────────────────────────
+
+METHOD 2: LOCAL PYTHON SERVER (INTERACTIVE)
+────────────────────────────────────────────
+  🔗 Run this command:
+  
+    cd /home/labuser/Capstone
+    python3 graph_server.py
+  
+  Then open in browser:
+    http://localhost:8765
+
+  ✓ Browser auto-opens
+  ✓ Interactive API queries
+  ✓ Cross-tab synchronization
+  ✓ External tool integration
+
+─────────────────────────────────────────────────────────────
+
+METHOD 3: ONE-LINER FROM COMMAND LINE
+──────────────────────────────────────
+  Linux/macOS:
+    xdg-open graphify-out/graph.html    # Linux
+    open graphify-out/graph.html        # macOS
+  
+  Windows:
+    start graphify-out/graph.html
+
+─────────────────────────────────────────────────────────────
+
+📚 DOCUMENTATION
+────────────────
+  Complete Guide:     GRAPHIFY_GUIDE.md
+  Access Manifest:    GRAPHIFY_DEPLOYMENT_MANIFEST.md  
+  Full Analysis:      graphify-out/GRAPH_REPORT.md
+  Raw Graph Data:     graphify-out/graph.json
+
+🔍 WHAT TO EXPLORE
+──────────────────
+  1. Open graph.html
+  2. Search for: "Rule", "Docker", "Alert", "Agent", "Governance"
+  3. Click nodes to see relationships
+  4. Check god nodes for system core: banking_agent.py, app.py, Alert model
+
+🎯 KEY ENTITIES IN GRAPH
+────────────────────────
+  Rules:         Rule 1-7 (Low Balance, EMI, CC, High Spend, etc.)
+  Agents:        11 agent definitions and interactions
+  Deployment:    Docker, Kubernetes, Local options
+  Stack:         OTEL, Prometheus, Grafana, Loki, Tempo
+  Testing:       K6 load tests, baseline comparisons
+  Governance:    6 policy frameworks, compliance gates
+  Tools:         6 MCP tool definitions
+
+✨ FEATURES
+───────────
+  ✓ Interactive search & navigation
+  ✓ Node click for relationships
+  ✓ Community detection (37 clusters)
+  ✓ Full-text search across all entities
+  ✓ Zoom, drag, explore interface
+  ✓ Mobile responsive
+  ✓ No external dependencies
+
+⚡ PERFORMANCE
+──────────────
+  Load time:     <2 seconds
+  File size:     276 KB (graph.html)
+  Browser:       Works on Chrome, Firefox, Safari, Edge
+  Update:        Incremental with 'graphify --update'
+
+🔧 ADVANCED OPTIONS
+───────────────────
+  # Query the graph
+  graphify query "How do alerts generate?"
+  graphify path "CustomerAccount" "Grafana"
+  graphify explain "generate_alerts"
+  
+  # Export for other tools
+  graphify export graphml          # For Gephi
+  graphify export neo4j            # For Neo4j
+  graphify export svg              # For embedding
+  
+  # Keep updated
+  graphify --update                # Re-extract changed files
+  graphify --watch                 # Auto-rebuild on changes
+
+📍 FILE LOCATIONS
+─────────────────
+  Graph Viz:        /home/labuser/Capstone/graphify-out/graph.html
+  Graph Data:       /home/labuser/Capstone/graphify-out/graph.json
+  Server Script:    /home/labuser/Capstone/graph_server.py
+  Full Guide:       /home/labuser/Capstone/GRAPHIFY_GUIDE.md
+  Analysis:         /home/labuser/Capstone/graphify-out/GRAPH_REPORT.md
+
+✅ STATUS: READY FOR LOCAL DEPLOYMENT
+──────────────────────────────────────
+  [✓] Graph extracted (366 nodes, 535 edges)
+  [✓] HTML visualization generated
+  [✓] Server application created
+  [✓] Documentation complete
+  [✓] Ready to share with team
+
+👥 SHARING WITH TEAM
+────────────────────
+  1. Add to git: git add graphify-out/ graph_server.py GRAPHIFY_*.md
+  2. Push to repo: git push
+  3. Link in README: [![Graph](graphify-out/graph.html)](graphify-out/graph.html)
+  4. Share file path or run server for team access
+
+📞 HELP & DOCUMENTATION
+───────────────────────
+  • Full Guide:     cat GRAPHIFY_GUIDE.md
+  • This File:      cat GRAPHIFY_ACCESS.txt
+  • Manifest:       cat GRAPHIFY_DEPLOYMENT_MANIFEST.md
+  • Analytics:      cat graphify-out/GRAPH_REPORT.md
+  • Graphify Repo:  https://github.com/safishamsi/graphify
+
+═══════════════════════════════════════════════════════════════════════════════
+Generated: 2026-07-25 | Project: Smart Banking Agent | Maintained: venkateshwar123
+═══════════════════════════════════════════════════════════════════════════════

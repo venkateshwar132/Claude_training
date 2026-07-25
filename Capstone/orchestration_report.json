@@ -1,9 +1,9 @@
 {
   "title": "Smart Banking Agent Orchestration Report",
-  "session_id": "5b4e2ab9-3fa0-4185-a786-261ad0d5675c",
-  "timestamp": "2026-07-25T06:38:02.861630",
+  "session_id": "2fa49680-3e69-48a7-81f3-2b6801ffd05a",
+  "timestamp": "2026-07-25T06:50:55.811318",
   "execution_summary": {
-    "total_duration_seconds": 0.00032,
+    "total_duration_seconds": 0.000246,
     "agents_executed": 3,
     "phases_completed": 3,
     "overall_status": "complete"
@@ -13,9 +13,9 @@
       "agent_id": "agent-001-frontend",
       "agent_type": "frontend",
       "status": "complete",
-      "start_time": "2026-07-25T06:38:02.861502",
-      "end_time": "2026-07-25T06:38:02.861514",
-      "duration_seconds": 1.2e-05,
+      "start_time": "2026-07-25T06:50:55.811213",
+      "end_time": "2026-07-25T06:50:55.811222",
+      "duration_seconds": 9e-06,
       "output": {
         "dashboard_created": true,
         "performance_metrics": {
@@ -41,9 +41,9 @@
       "agent_id": "agent-002-backend",
       "agent_type": "backend",
       "status": "complete",
-      "start_time": "2026-07-25T06:38:02.861559",
-      "end_time": "2026-07-25T06:38:02.861568",
-      "duration_seconds": 9e-06,
+      "start_time": "2026-07-25T06:50:55.811258",
+      "end_time": "2026-07-25T06:50:55.811265",
+      "duration_seconds": 7e-06,
       "output": {
         "alerts_generated": 127,
         "rules_tested": 7,
@@ -68,9 +68,9 @@
       "agent_id": "agent-003-triage",
       "agent_type": "quality_review",
       "status": "complete",
-      "start_time": "2026-07-25T06:38:02.861595",
-      "end_time": "2026-07-25T06:38:02.861605",
-      "duration_seconds": 1e-05,
+      "start_time": "2026-07-25T06:50:55.811288",
+      "end_time": "2026-07-25T06:50:55.811297",
+      "duration_seconds": 9e-06,
       "output": {
         "integration_tests_run": 45,
         "integration_tests_passed": 45,
@@ -116,19 +116,19 @@
       "phase": "Frontend",
       "agent": "agent-001-frontend",
       "status": "complete",
-      "timestamp": "2026-07-25T06:38:02.861502"
+      "timestamp": "2026-07-25T06:50:55.811213"
     },
     {
       "phase": "Backend",
       "agent": "agent-002-backend",
       "status": "complete",
-      "timestamp": "2026-07-25T06:38:02.861559"
+      "timestamp": "2026-07-25T06:50:55.811258"
     },
     {
       "phase": "Triage",
       "agent": "agent-003-triage",
       "status": "complete",
-      "timestamp": "2026-07-25T06:38:02.861595"
+      "timestamp": "2026-07-25T06:50:55.811288"
     }
   ],
   "quality_assessment": {

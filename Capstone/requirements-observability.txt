@@ -1,0 +1,25 @@
+# OpenTelemetry Core
+opentelemetry-api>=1.21.0
+opentelemetry-sdk>=1.21.0
+opentelemetry-exporter-otlp>=0.42b0
+opentelemetry-exporter-jaeger>=1.21.0
+opentelemetry-exporter-prometheus>=0.42b0
+
+# OpenTelemetry Instrumentation
+opentelemetry-instrumentation>=0.42b0
+opentelemetry-instrumentation-flask>=0.42b0
+opentelemetry-instrumentation-requests>=0.42b0
+opentelemetry-instrumentation-sqlalchemy>=0.42b0
+opentelemetry-instrumentation-wsgi>=0.42b0
+opentelemetry-instrumentation-http-client>=0.42b0
+
+# OpenTelemetry Contrib (additional instrumentations)
+opentelemetry-instrumentation-redis>=0.42b0
+opentelemetry-instrumentation-pymongo>=0.42b0
+opentelemetry-instrumentation-logging>=0.42b0
+
+# Semantic Conventions
+opentelemetry-semantic-conventions>=0.42b0
+
+# Additional monitoring
+prometheus-client>=0.18.0

@@ -28,11 +28,49 @@ A Python-based intelligent banking alert system that generates timely and releva
 
 ```
 .
-├── banking_agent.py      # Core alert generation logic
-├── app.py               # Streamlit dashboard application
-├── requirements.txt     # Python dependencies
-└── README.md           # This file
+├── banking_agent.py           # Core alert generation logic
+├── app.py                    # Streamlit dashboard application
+├── mcp_server.py             # MCP server for orchestration
+├── mcp_tools.py              # 6 MCP tools (read-only)
+├── mcp_adapters.py           # Domain model adapters
+├── mcp_client.py             # Test client for MCP server
+├── requirements.txt          # Python dependencies
+├── requirements-mcp.txt      # MCP server dependencies
+├── MCP_SERVER_GUIDE.md       # MCP server documentation
+├── MCP_TOOLS_REFERENCE.md    # Complete API reference
+└── README.md                # This file
 ```
+
+## 🚀 NEW: MCP Server (Model Context Protocol)
+
+**Quick Start:**
+```bash
+# Install MCP dependencies
+pip install -r requirements-mcp.txt
+
+# Run MCP server in one terminal
+python3 mcp_server.py
+
+# Test tools in another terminal
+python3 mcp_client.py list
+python3 mcp_client.py get_customer_list
+python3 mcp_client.py get_customer_alerts --customer_id CUST001
+```
+
+**What's an MCP Server?**
+A standardized protocol (MCP) that exposes your banking alert system to Claude IDE, VS Code, Python scripts, and other tools. Think of it as a universal API interface.
+
+**6 Available Tools:**
+1. `get_customer_alerts` — Retrieve alerts for a customer
+2. `get_alert_stats` — Get alert summary statistics
+3. `get_customer_list` — List all customers with balances
+4. `get_alert_rules` — Display all 7 alert rules
+5. `get_system_status` — Check orchestration health
+6. `get_metrics` — Get performance metrics
+
+**Documentation:**
+- **[MCP_SERVER_GUIDE.md](MCP_SERVER_GUIDE.md)** — Setup, running, integrating with Claude IDE
+- **[MCP_TOOLS_REFERENCE.md](MCP_TOOLS_REFERENCE.md)** — Complete API reference for all tools
 
 ## Installation & Setup
 

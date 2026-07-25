@@ -1,0 +1,96 @@
+{
+  "dashboard": {
+    "title": "Banking Alerts Overview",
+    "description": "Real-time monitoring of banking alert system performance",
+    "tags": ["banking-agent", "alerts"],
+    "timezone": "browser",
+    "uid": "banking-alerts-overview",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Alert Generation Rate (per minute)",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "rate(banking_alerts_generated_total[5m])",
+            "legendFormat": "Alerts/min",
+            "refId": "A"
+          }
+        ],
+        "yaxes": [
+          {"label": "Alerts/min", "format": "short"}
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Alert Distribution by Category",
+        "type": "piechart",
+        "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "sum(increase(banking_alerts_by_category_total[5m])) by (category)",
+            "legendFormat": "{{category}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Alert Generation Latency (p95)",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(banking_alert_generation_duration_seconds_bucket[5m]))",
+            "legendFormat": "P95 Latency",
+            "refId": "A"
+          }
+        ],
+        "yaxes": [
+          {"label": "Duration (s)", "format": "short"}
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Total Alerts by Rule",
+        "type": "table",
+        "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "sum(increase(banking_alerts_by_rule_total[1h])) by (rule_id)",
+            "format": "table",
+            "instant": true,
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Active Customers Being Monitored",
+        "type": "stat",
+        "gridPos": {"x": 0, "y": 16, "w": 6, "h": 4},
+        "targets": [
+          {
+            "expr": "banking_customers_monitored",
+            "legendFormat": "Active Customers",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "System Uptime",
+        "type": "stat",
+        "gridPos": {"x": 6, "y": 16, "w": 6, "h": 4},
+        "targets": [
+          {
+            "expr": "time() - process_start_time_seconds",
+            "legendFormat": "Uptime",
+            "refId": "A"
+          }
+        ]
+      }
+    ]
+  }
+}
